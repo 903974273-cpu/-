@@ -316,6 +316,11 @@
   #rail-config .chip-select select { border: 0; min-height: 26px; flex: 1 1 110px; width: auto; }
   #rail-config .chip { display: inline-flex; align-items: center; gap: 5px; padding: 0 5px 0 7px; border: 1px solid #d9ecff; border-radius: 3px; color: #2376cc; background: #ecf5ff; font-size: 12px; }
   #rail-config .chip button { min-height: 24px; border: 0; background: transparent; color: #2376cc; padding: 0 2px; }
+  #rail-config .shelf-change { --rc-orange: #a4490a; }
+  #rail-config label.shelf-change span, #rail-config .shelf-change :is(.label,.tip,label,select,.chip,.chip button) { color: var(--rc-orange); }
+  #rail-config .shelf-change .chip { background: #fff4e7; border-color: #f6d3ac; }
+  #rail-config .shelf-strategy { display: grid; gap: 4px; margin-top: 8px; }
+  #rail-config .shelf-strategy label { font-size: 12px; }
   #rail-config .price-range { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto; align-items: center; gap: 6px; }
   #rail-config .tier-list { display: grid; gap: 8px; }
   #rail-config .tier { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr) 46px; align-items: center; gap: 10px; }
@@ -469,18 +474,14 @@
     ]
   };
   const airForms = ['立减', '券', '返现', '里程抵扣上限'];
-  const railConditions = ['通道类型', '票面价区间', '辅营订单价格', '坐席', '货架', '货架策略'];
-  const channels = ['便捷购票', '12306购票', '优享购票'];
-  // 模拟辅营返回的货架策略。
+  const railConditions = ['票面价区间', '辅营订单价格', '坐席', '货架'];
+  // 模拟辅营返回的货架及其可用策略。
   const shelfStrategies = {
-    HJS10001: '便捷购票货架策略',
-    HJS10002: '优享服务货架策略',
-    HJS10003: '加购推荐货架策略'
-  };
-  const multiSelectConditions = {
-    通道类型: { entries: channels, tip: '数据源：辅营（模拟数据），命中任一通道即可。' },
-    货架: { entries: ['HJ823993', 'HJ824107', 'HJ825246', 'HJ826508', 'HJ827615'], tip: '示例货架编号，可多选。' },
-    货架策略: { entries: Object.keys(shelfStrategies), labels: shelfStrategies, tip: '数据源：辅营（模拟数据）。按策略 ID 匹配，可多选。' }
+    HJ823993: { HJS10001: '便捷购票货架策略', HJS10004: '基础出行货架策略' },
+    HJ824107: { HJS10002: '优享服务货架策略', HJS10005: '优享出行货架策略' },
+    HJ825246: { HJS10003: '加购推荐货架策略' },
+    HJ826508: { HJS10006: '灵活出行货架策略' },
+    HJ827615: {}
   };
   const seats = ['二等座', '一等座', '商务座', '特等座', '硬座', '软座', '硬卧', '软卧', '无座'];
   const airConditions = ['出发机场', '抵达机场', '机场', '航线限制（机场三字码）', '起飞开始日期', '起飞结束日期', '产品号位', '航司＋仓位(剔除)', '最小提前天数', '最大提前天数', '票面价下限', '票面价上限', '航司', '航班号', '供应商', '航班起飞周期'];
@@ -498,7 +499,6 @@
       返现券: { amount: '10', issueActivityId: couponIssueActivities.返现券[0].id }
     },
     conditions: {
-      通道类型: channels.slice(0, 2),
       票面价区间: ['50', '500'], 辅营订单价格: ['15', '100'], 坐席: ['二等座']
     }
   };
@@ -577,28 +577,45 @@
     });
     return make('div', { class: 'price-range' }, [inputs[0], separator, inputs[1], '元']);
   }
+  function chooseMultiple(label, choices, selected, onAdd, onRemove, placeholder, display = value => value) {
+    const available = choices.filter(value => !selected.includes(value));
+    const chips = selected.map(value => make('span', { class: 'chip' }, [
+      display(value), button('×', () => onRemove(value), '', '移除' + value)
+    ]));
+    const select = dropdown(label, available, '', value => { if (value) onAdd(value); }, placeholder, display);
+    select.disabled = !available.length;
+    return make('div', { class: 'chip-select' }, [...chips, select]);
+  }
+  function shelfConditionRow(shelves, refresh) {
+    const selections = Object.keys(shelves);
+    const parent = chooseMultiple('货架', Object.keys(shelfStrategies), selections, id => {
+      shelves[id] = [];
+      refresh();
+    }, id => { delete shelves[id]; refresh(); }, '请选择货架');
+    const children = selections.map(shelfId => {
+      const strategies = shelfStrategies[shelfId] ?? {};
+      const ids = Object.keys(strategies);
+      const label = shelfId + ' 货架策略';
+      const child = chooseMultiple(label, ids, shelves[shelfId], id => {
+        shelves[shelfId].push(id);
+        refresh();
+      }, id => {
+        shelves[shelfId] = shelves[shelfId].filter(value => value !== id);
+        refresh();
+      }, ids.length ? '请选择货架策略' : '该货架暂无策略', id => strategies[id] ? id + '-' + strategies[id] : id);
+      return make('div', { class: 'shelf-strategy' }, [make('label', {}, [label]), child]);
+    });
+    const field = row('货架', make('div', { class: 'condition-panel' }, [
+      parent, ...children,
+      make('p', { class: 'tip' }, ['先选货架，再选各货架下的策略，均可多选。货架策略留空时匹配该货架的全部策略。数据源为辅营，原型使用模拟数据。'])
+    ]));
+    field.classList.add('shelf-change');
+    return field;
+  }
   function railConditionRows(model, refresh) {
     return railConditions.filter(label => Object.hasOwn(model.conditions, label)).map(label => {
       const values = model.conditions[label];
-      if (Object.hasOwn(multiSelectConditions, label)) {
-        const { entries, tip, labels } = multiSelectConditions[label];
-        const display = value => labels?.[value] ? value + '-' + labels[value] : value;
-        const pending = entries.filter(entry => !values.includes(entry));
-        const chips = values.map(value => make('span', { class: 'chip' }, [display(value),
-          button('×', () => {
-            model.conditions[label] = values.filter(entry => entry !== value);
-            refresh();
-          }, '', '移除' + value)
-        ]));
-        const select = dropdown(label + '继续选择', pending, '', value => {
-          if (value) {
-            values.push(value);
-            refresh();
-          }
-        }, pending.length ? '继续选择' : '已全部选择', display);
-        select.disabled = pending.length === 0;
-        return row(label, make('div', { class: 'condition-panel' }, [make('div', { class: 'chip-select' }, [...chips, select]), make('p', { class: 'tip' }, [tip])]));
-      }
+      if (label === '货架') return shelfConditionRow(values, refresh);
       if (label === '坐席') {
         const choices = make('div', { class: 'choices condition-panel', role: 'group', 'aria-label': '坐席' }, seats.map(value =>
           option('checkbox', 'seat-' + model.id, value, values.includes(value), checked => {
@@ -718,16 +735,18 @@
           update();
         }, 'link', '删除规则模块 CLGZ' + model.id));
       }
-      const conditionChoices = make('div', { class: 'choices', role: 'group', 'aria-label': '规则条件' }, conditions.map(value =>
-        option('checkbox', 'condition-' + model.id, value, Object.hasOwn(model.conditions, value), checked => {
-          if (checked) model.conditions[value] = rail ? (value === '票面价区间' || value === '辅营订单价格' ? ['', ''] : []) : '';
+      const conditionChoices = make('div', { class: 'choices', role: 'group', 'aria-label': '规则条件' }, conditions.map(value => {
+        const control = option('checkbox', 'condition-' + model.id, value, Object.hasOwn(model.conditions, value), checked => {
+          if (checked) model.conditions[value] = !rail ? '' : value === '货架' ? {} : value === '坐席' ? [] : ['', ''];
           else delete model.conditions[value];
           update();
           if (checked && !rail) rules.querySelectorAll('[data-rule-value]').forEach(input => {
             if (input.dataset.ruleValue === model.id + '-' + value) input.focus();
           });
-        })
-      ));
+        });
+        if (rail && value === '货架') control.classList.add('shelf-change');
+        return control;
+      }));
       const conditionHelp = rail ? make('p', { class: 'tip' }, ['勾选后展开对应配置，未勾选的条件不限。']) : '';
       const conditionContent = make('div', {}, [conditionChoices, conditionHelp]);
       if (algorithm) conditionContent.append(make('p', { class: 'tip' }, [
@@ -988,7 +1007,20 @@
     modules = structuredClone(record.modules);
     modules.rail = modules.rail.map(model => ({ ...structuredClone(railDefaults), ...model }));
     modules.railFallback ??= [structuredClone(railDefaults)];
-    for (const model of [...modules.rail, ...modules.railFallback]) delete model.conditions.辅营产品;
+    for (const { conditions } of [...modules.rail, ...modules.railFallback]) {
+      const oldShelfIds = Array.isArray(conditions.货架) ? conditions.货架 : null;
+      const oldStrategyIds = conditions.货架策略;
+      if (oldShelfIds || oldStrategyIds) {
+        const candidates = oldShelfIds ?? Object.keys(shelfStrategies);
+        conditions.货架 = Object.fromEntries(candidates.flatMap(id => {
+          const applicable = (oldStrategyIds ?? []).filter(value => Object.hasOwn(shelfStrategies[id] ?? {}, value));
+          return oldStrategyIds && !applicable.length ? [] : [[id, applicable]];
+        }));
+      }
+      delete conditions.货架策略;
+      delete conditions.通道类型;
+      delete conditions.辅营产品;
+    }
     moduleId = record.moduleId;
     warningAmount.value = record.warning?.amount ?? '0';
     warningRecipients = [...(record.warning?.recipients ?? [])];
@@ -1033,10 +1065,14 @@
         return '请检查' + label + '的价格区间。';
       }
     }
-    for (const label of [...Object.keys(multiSelectConditions), '坐席']) {
-      if (model.conditions[label]?.length === 0) return '请至少选择一个' + label + '。';
+    if (model.conditions.坐席?.length === 0) return '请至少选择一个坐席。';
+    if (model.conditions.货架) {
+      const shelves = Object.entries(model.conditions.货架);
+      if (!shelves.length) return '请至少选择一个货架。';
+      if (shelves.some(([id, strategies]) => !Object.hasOwn(shelfStrategies, id) || strategies.some(strategy => !Object.hasOwn(shelfStrategies[id], strategy)))) {
+        return '所选货架或货架策略不可用，请重新选择。';
+      }
     }
-    if (model.conditions.货架策略?.some(id => !Object.hasOwn(shelfStrategies, id))) return '所选货架策略不可用，请重新选择。';
     const offers = applicableOffers(model, late);
     if (!offers.length) return '请至少选择一种补贴形式。';
     for (const offer of offers) {
@@ -1172,7 +1208,11 @@
     if (missingActivity) return showError('请选择' + missingActivity.dataset.couponActivity + '的发券活动。', missingActivity);
     const errors = modules[group].map(model => validateModule(model, rail, late));
     const failed = errors.findIndex(Boolean);
-    if (failed !== -1) return showError(errors[failed], rules.children[failed].querySelector('[type="number"]'));
+    if (failed !== -1) {
+      const error = errors[failed];
+      const selector = error.includes('货架') ? 'select[aria-label="货架"]' : '[type="number"]';
+      return showError(error, rules.children[failed].querySelector(selector));
+    }
     for (const [label,name] of budgets) {
       const field = editor.elements.namedItem(name);
       if (!field.value || !field.validity.valid) return showError('请填写有效的' + label + '。', field);
