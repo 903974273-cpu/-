@@ -22,7 +22,6 @@
             <label>订单号<input name="orderId" class="control" placeholder="请输入订单号"></label>
             <label>订单状态<select name="orderState" class="control"><option value="">全部</option><option>待支付</option><option>已支付</option><option>已完成</option><option>已取消</option><option>创单失败</option></select></label>
             <label>补贴状态<select name="subsidyState" class="control"><option value="">全部</option><option>已预占</option><option>已参与</option><option>已取消</option></select></label>
-            <label>返现状态<select name="cashbackState" class="control"><option value="">全部</option><option>待出行</option><option>待提现</option><option>已提现</option><option>不可提现</option><option>不涉及</option></select></label>
             <label>补贴节点<select name="node" class="control"><option value="">全部</option><option>B1</option><option>B15</option><option>B25</option><option>B3</option></select></label>
             <label>策略类型<select name="strategyType" class="control"><option value="">全部</option><option>人工策略</option><option>实时算法策略</option></select></label>
             <label>渠道<select name="channel" class="control"><option value="">全部</option><option>微信小程序</option></select></label>
@@ -48,7 +47,7 @@
       </div>
     </section>
     <dialog class="exclusion-dialog new-feature" id="rc-report-dialog" aria-labelledby="rc-report-title">
-      <header><h2 id="rc-report-title">参与记录详情</h2><button type="button" class="close-modal" id="rc-report-close" aria-label="关闭记录详情">×</button></header>
+      <header><h2 id="rc-report-title">查询明细</h2><button type="button" class="close-modal" id="rc-report-close" aria-label="关闭明细">×</button></header>
       <div class="dialog-body" id="rc-report-detail"></div>
     </dialog>
     <section id="rc-exclusions" aria-label="辅营商品不可抵扣规则" hidden>
@@ -389,7 +388,7 @@
   #rail-config #rc-current-page { background: var(--rc-blue); color: #fff; }
   #rail-config .page-control:disabled { color: #a9aeb9; }
   #rail-config .new-feature { --rc-purple: #6d368f; }
-  #rail-config .new-feature :is(h2,.tip,label,.chip,.chip button,.link,th,td,dt,dd,.report-summary,button.plain),
+  #rail-config .new-feature :is(h2,h3,.tip,label,.chip,.chip button,.link,th,td,dt,dd,.report-summary,button.plain),
   #rail-config .workspace-tabs button.new-feature:not(.active), #rail-config .breadcrumbs .new-feature { color: var(--rc-purple); }
   #rail-config .workspace-tabs button.new-feature.active { background: var(--rc-purple); border-color: var(--rc-purple); }
   #rail-config .new-feature :is(input,select) { color: var(--rc-purple); }
@@ -399,11 +398,13 @@
   #rail-config .report-filters label, #rail-config .report-date { display: grid; gap: 4px; }
   #rail-config .report-date { grid-column: 1 / -1; }
   #rail-config .report-summary { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0; background: #f8f2fc; padding: 8px 11px; }
-  #rail-config .report-table { min-width: 1430px; margin-top: 9px; border: 1px solid var(--rc-divider); white-space: nowrap; }
+  #rail-config .report-table { min-width: 1150px; margin-top: 9px; border: 1px solid var(--rc-divider); white-space: nowrap; }
   #rail-config .report-table td, #rail-config .report-table th { border-right: 1px solid var(--rc-divider); }
   #rail-config .report-table .empty-row { text-align: center; padding: 20px; }
   #rail-config #rc-report-detail dl { display: grid; grid-template-columns: minmax(100px,1fr) 2fr; margin: 0; gap: 7px 12px; }
   #rail-config #rc-report-detail dd { margin: 0; overflow-wrap: anywhere; }
+  #rail-config #rc-report-detail h3 { margin: 15px 0 8px; font-size: 14px; }
+  #rail-config #rc-report-detail table { min-width: 400px; }
   #rail-config .exclusion-dialog { width: min(590px, calc(100% - 24px)); max-height: calc(100% - 20px); overflow: auto; padding: 0; border: 1px solid #e6e7eb; border-radius: 4px; background: var(--rc-panel); color: var(--rc-text); box-shadow: 0 3px 12px #0003; }
   #rail-config .exclusion-dialog::backdrop { background: #0007; }
   #rail-config .exclusion-dialog header { display: flex; justify-content: space-between; align-items: center; padding: 12px 17px; border-bottom: 1px solid var(--rc-divider); }
@@ -1191,23 +1192,24 @@
   const reportDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' });
   const reportDay = daysAgo => reportDate.format(Date.now() - daysAgo * 86400000);
   const reportMoney = cents => (cents / 100).toFixed(2);
+  const subsidyAmounts = [
+    ['立减', 'discount'], ['返现', 'cashback'], ['辅营立减券', 'discountCoupon'], ['返现券', 'cashbackCoupon']
+  ];
+  const totalSubsidy = record => subsidyAmounts.reduce((total, [, key]) => total + record[key], 0);
   const reportColumns = [
     ['策略 ID', 'strategyId'], ['策略名称', 'strategyName'], ['渠道', 'channel'], ['策略类型', 'strategyType'],
     ['补贴节点', 'node'], ['用户 memberID', 'memberId'], ['订单号', 'orderId'], ['订单状态', 'orderState'],
-    ['补贴状态', 'subsidyState'], ['返现状态', 'cashbackState'], ['记录创建时间', 'createdAt'],
-    ['立减（元）', 'discount', reportMoney], ['返现（元）', 'cashback', reportMoney],
-    ['辅营立减券（元）', 'discountCoupon', reportMoney], ['返现券（元）', 'cashbackCoupon', reportMoney],
-    ['当前预占（元）', 'reserved', reportMoney], ['当前占用（元）', 'used', reportMoney],
-    ['累计返还（元）', 'returned', reportMoney], ['已提现（元）', 'withdrawn', reportMoney]
+    ['补贴状态', 'subsidyState'], ['记录创建时间', 'createdAt'],
+    ['总补贴金额（元）', 'totalSubsidy', reportMoney]
   ];
   const reportScenarios = [
-    { orderState: '待支付', subsidyState: '已预占', cashbackState: '待出行', reserved: 1800, used: 0, returned: 0, withdrawn: 0, reason: '创单校验通过，已预占库存' },
-    { orderState: '已支付', subsidyState: '已参与', cashbackState: '待出行', reserved: 0, used: 1800, returned: 0, withdrawn: 0, reason: '确认参与，预占转为已用' },
-    { orderState: '已完成', subsidyState: '已参与', cashbackState: '待提现', reserved: 0, used: 1800, returned: 0, withdrawn: 0, reason: '出行结束，已通过提现资格查询' },
-    { orderState: '已完成', subsidyState: '已参与', cashbackState: '已提现', reserved: 0, used: 1800, returned: 0, withdrawn: 800, reason: '返现提现成功' },
-    { orderState: '已取消', subsidyState: '已取消', cashbackState: '不涉及', reserved: 0, used: 0, returned: 1800, withdrawn: 0, reason: '超时未支付，库存已返还' },
-    { orderState: '创单失败', subsidyState: '已取消', cashbackState: '不涉及', reserved: 0, used: 0, returned: 1800, withdrawn: 0, reason: '辅营创单失败，预占已释放' },
-    { orderState: '已完成', subsidyState: '已参与', cashbackState: '不可提现', reserved: 0, used: 1800, returned: 0, withdrawn: 0, reason: '辅营订单部分退款，提现校验未通过' }
+    { orderState: '待支付', subsidyState: '已预占', withdrawalState: '待出行' },
+    { orderState: '已支付', subsidyState: '已参与', withdrawalState: '待出行' },
+    { orderState: '已完成', subsidyState: '已参与', withdrawalState: '待提现' },
+    { orderState: '已完成', subsidyState: '已参与', withdrawalState: '已提现' },
+    { orderState: '已取消', subsidyState: '已取消', withdrawalState: '不涉及' },
+    { orderState: '创单失败', subsidyState: '已取消', withdrawalState: '不涉及' },
+    { orderState: '已完成', subsidyState: '已参与', withdrawalState: '不可提现' }
   ];
   // 订单与策略的演示数据。第二条记录与第一条使用同一订单状态。
   const reportRecords = Array.from({ length: 13 }, (_, index) => {
@@ -1215,16 +1217,18 @@
     const node = index === 0 ? 'B15' : ['B25', 'B3', 'B1', 'B15'][order % 4];
     const scenario = reportScenarios[order % reportScenarios.length];
     const couponNode = node === 'B1' || node === 'B15';
-    return {
+    const record = {
       strategyId: 'DEMO-' + node + '-01', strategyName: node + ' 火车票补贴',
       channel: '微信小程序', strategyType: node === 'B25' || node === 'B1' ? '人工策略' : '实时算法策略',
       node, memberId: 'M-DEMO-' + (1001 + order), orderId: 'R-DEMO-' + (2001 + order),
       createdAt: reportDay(Math.floor(order / 2)) + ' ' + (index === 1 ? '09:16' : '09:15'),
       discount: 1000, cashback: 800, discountCoupon: couponNode ? 500 : 0, cashbackCoupon: couponNode ? 300 : 0,
-      ...scenario,
-      withdrawn: scenario.withdrawn + (scenario.withdrawn && couponNode ? 300 : 0),
-      couponState: couponNode ? (scenario.subsidyState === '已取消' ? '辅营立减券已返还' : scenario.subsidyState === '已预占' ? '已选券' : '已用券') : '不涉及'
+      ...scenario
     };
+    const withdrawals = record.withdrawalState === '已提现'
+      ? [{ id: 'WD-DEMO-' + (2001 + order), time: reportDay(0) + ' 10:30', amount: record.cashback + record.cashbackCoupon, state: '成功' }]
+      : [];
+    return { ...record, totalSubsidy: totalSubsidy(record), withdrawals };
   }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   let reportFilter = null;
   let reportRows = [];
@@ -1234,11 +1238,23 @@
 
   const reportValues = record => reportColumns.map(([, key, format = String]) => format(record[key]));
   function showReportDetail(record) {
-    const details = reportValues(record).map((value, index) => [reportColumns[index][0], value]);
-    details.push(['最近处理结果', record.reason], ['辅营立减券处理', record.couponState]);
-    find('#rc-report-detail').replaceChildren(make('dl', {}, details.flatMap(([label, value]) =>
-      [make('dt', {}, [label]), make('dd', {}, [value])]
-    )));
+    const describe = entries => make('dl', {}, entries.flatMap(([label, value]) =>
+      [make('dt', {}, [label]), make('dd', {}, [value])]));
+    const history = record.withdrawals.length ? make('div', { class: 'list-scroll' }, [
+      make('table', {}, [
+        make('thead', {}, [make('tr', {}, ['提现流水号', '提现时间', '金额（元）', '结果'].map(label => make('th', { scope: 'col' }, [label])))]),
+        make('tbody', {}, record.withdrawals.map(item => make('tr', {},
+          [item.id, item.time, reportMoney(item.amount), item.state].map(value => make('td', {}, [value])))))
+      ])
+    ]) : make('p', { class: 'tip' }, ['暂无提现记录']);
+    find('#rc-report-detail').replaceChildren(
+      describe([['订单号', record.orderId], ['策略', record.strategyName + '（' + record.strategyId + '）']]),
+      make('h3', {}, ['补贴明细']),
+      describe([...subsidyAmounts.map(([label, key]) => [label, '¥' + reportMoney(record[key])]), ['总补贴金额', '¥' + reportMoney(record.totalSubsidy)]]),
+      make('h3', {}, ['提现记录']),
+      describe([['提现状态', record.withdrawalState]]),
+      history
+    );
     find('#rc-report-dialog').showModal();
   }
   function renderReport() {
@@ -1248,7 +1264,7 @@
     const offset = (reportPage - 1) * size;
     const entries = reportRows.slice(offset, offset + size).map(record => make('tr', {}, [
       ...reportValues(record).map(value => make('td', {}, [value])),
-      make('td', {}, [button('查看详情', () => showReportDetail(record), 'link')])
+      make('td', {}, [button('查询明细', () => showReportDetail(record), 'link')])
     ]));
     if (!entries.length) entries.push(make('tr', {}, [
       make('td', { class: 'empty-row', colspan: reportColumns.length + 1 }, [reportFilter ? '暂无符合条件的记录' : '点击查询加载数据'])
@@ -1262,14 +1278,10 @@
     find('#rc-report-refresh').disabled = !reportFilter;
     const summary = find('#rc-report-summary');
     summary.hidden = !reportFilter;
-    const total = key => reportMoney(reportRows.reduce((sum, record) => sum + record[key], 0));
     summary.replaceChildren(...[
       ['订单数', new Set(reportRows.map(record => record.orderId)).size],
       ['策略记录数', reportRows.length],
-      ['当前预占', '¥' + total('reserved')],
-      ['当前占用', '¥' + total('used')],
-      ['累计返还', '¥' + total('returned')],
-      ['已提现', '¥' + total('withdrawn')]
+      ['总补贴金额', '¥' + reportMoney(reportRows.reduce((sum, record) => sum + record.totalSubsidy, 0))]
     ].map(([label, value]) => make('span', {}, [label + ' ', make('strong', {}, [String(value)])])));
   }
   function queryReport(filters) {

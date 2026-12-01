@@ -1867,7 +1867,6 @@ html&gt;body{padding:0}&lt;/style&gt;
             &lt;label&gt;订单号&lt;input name=&quot;orderId&quot; class=&quot;control&quot; placeholder=&quot;请输入订单号&quot;&gt;&lt;/label&gt;
             &lt;label&gt;订单状态&lt;select name=&quot;orderState&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;待支付&lt;/option&gt;&lt;option&gt;已支付&lt;/option&gt;&lt;option&gt;已完成&lt;/option&gt;&lt;option&gt;已取消&lt;/option&gt;&lt;option&gt;创单失败&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
             &lt;label&gt;补贴状态&lt;select name=&quot;subsidyState&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;已预占&lt;/option&gt;&lt;option&gt;已参与&lt;/option&gt;&lt;option&gt;已取消&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
-            &lt;label&gt;返现状态&lt;select name=&quot;cashbackState&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;待出行&lt;/option&gt;&lt;option&gt;待提现&lt;/option&gt;&lt;option&gt;已提现&lt;/option&gt;&lt;option&gt;不可提现&lt;/option&gt;&lt;option&gt;不涉及&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
             &lt;label&gt;补贴节点&lt;select name=&quot;node&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;B1&lt;/option&gt;&lt;option&gt;B15&lt;/option&gt;&lt;option&gt;B25&lt;/option&gt;&lt;option&gt;B3&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
             &lt;label&gt;策略类型&lt;select name=&quot;strategyType&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;人工策略&lt;/option&gt;&lt;option&gt;实时算法策略&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
             &lt;label&gt;渠道&lt;select name=&quot;channel&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;微信小程序&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
@@ -1893,7 +1892,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;/div&gt;
     &lt;/section&gt;
     &lt;dialog class=&quot;exclusion-dialog new-feature&quot; id=&quot;rc-report-dialog&quot; aria-labelledby=&quot;rc-report-title&quot;&gt;
-      &lt;header&gt;&lt;h2 id=&quot;rc-report-title&quot;&gt;参与记录详情&lt;/h2&gt;&lt;button type=&quot;button&quot; class=&quot;close-modal&quot; id=&quot;rc-report-close&quot; aria-label=&quot;关闭记录详情&quot;&gt;×&lt;/button&gt;&lt;/header&gt;
+      &lt;header&gt;&lt;h2 id=&quot;rc-report-title&quot;&gt;查询明细&lt;/h2&gt;&lt;button type=&quot;button&quot; class=&quot;close-modal&quot; id=&quot;rc-report-close&quot; aria-label=&quot;关闭明细&quot;&gt;×&lt;/button&gt;&lt;/header&gt;
       &lt;div class=&quot;dialog-body&quot; id=&quot;rc-report-detail&quot;&gt;&lt;/div&gt;
     &lt;/dialog&gt;
     &lt;section id=&quot;rc-exclusions&quot; aria-label=&quot;辅营商品不可抵扣规则&quot; hidden&gt;
@@ -2234,7 +2233,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   #rail-config #rc-current-page { background: var(--rc-blue); color: #fff; }
   #rail-config .page-control:disabled { color: #a9aeb9; }
   #rail-config .new-feature { --rc-purple: #6d368f; }
-  #rail-config .new-feature :is(h2,.tip,label,.chip,.chip button,.link,th,td,dt,dd,.report-summary,button.plain),
+  #rail-config .new-feature :is(h2,h3,.tip,label,.chip,.chip button,.link,th,td,dt,dd,.report-summary,button.plain),
   #rail-config .workspace-tabs button.new-feature:not(.active), #rail-config .breadcrumbs .new-feature { color: var(--rc-purple); }
   #rail-config .workspace-tabs button.new-feature.active { background: var(--rc-purple); border-color: var(--rc-purple); }
   #rail-config .new-feature :is(input,select) { color: var(--rc-purple); }
@@ -2244,11 +2243,13 @@ html&gt;body{padding:0}&lt;/style&gt;
   #rail-config .report-filters label, #rail-config .report-date { display: grid; gap: 4px; }
   #rail-config .report-date { grid-column: 1 / -1; }
   #rail-config .report-summary { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0; background: #f8f2fc; padding: 8px 11px; }
-  #rail-config .report-table { min-width: 1430px; margin-top: 9px; border: 1px solid var(--rc-divider); white-space: nowrap; }
+  #rail-config .report-table { min-width: 1150px; margin-top: 9px; border: 1px solid var(--rc-divider); white-space: nowrap; }
   #rail-config .report-table td, #rail-config .report-table th { border-right: 1px solid var(--rc-divider); }
   #rail-config .report-table .empty-row { text-align: center; padding: 20px; }
   #rail-config #rc-report-detail dl { display: grid; grid-template-columns: minmax(100px,1fr) 2fr; margin: 0; gap: 7px 12px; }
   #rail-config #rc-report-detail dd { margin: 0; overflow-wrap: anywhere; }
+  #rail-config #rc-report-detail h3 { margin: 15px 0 8px; font-size: 14px; }
+  #rail-config #rc-report-detail table { min-width: 400px; }
   #rail-config .exclusion-dialog { width: min(590px, calc(100% - 24px)); max-height: calc(100% - 20px); overflow: auto; padding: 0; border: 1px solid #e6e7eb; border-radius: 4px; background: var(--rc-panel); color: var(--rc-text); box-shadow: 0 3px 12px #0003; }
   #rail-config .exclusion-dialog::backdrop { background: #0007; }
   #rail-config .exclusion-dialog header { display: flex; justify-content: space-between; align-items: center; padding: 12px 17px; border-bottom: 1px solid var(--rc-divider); }
@@ -3036,23 +3037,24 @@ html&gt;body{padding:0}&lt;/style&gt;
   const reportDate = new Intl.DateTimeFormat(&#x27;sv-SE&#x27;, { timeZone: &#x27;Asia/Shanghai&#x27;, year: &#x27;numeric&#x27;, month: &#x27;2-digit&#x27;, day: &#x27;2-digit&#x27; });
   const reportDay = daysAgo =&gt; reportDate.format(Date.now() - daysAgo * 86400000);
   const reportMoney = cents =&gt; (cents / 100).toFixed(2);
+  const subsidyAmounts = [
+    [&#x27;立减&#x27;, &#x27;discount&#x27;], [&#x27;返现&#x27;, &#x27;cashback&#x27;], [&#x27;辅营立减券&#x27;, &#x27;discountCoupon&#x27;], [&#x27;返现券&#x27;, &#x27;cashbackCoupon&#x27;]
+  ];
+  const totalSubsidy = record =&gt; subsidyAmounts.reduce((total, [, key]) =&gt; total + record[key], 0);
   const reportColumns = [
     [&#x27;策略 ID&#x27;, &#x27;strategyId&#x27;], [&#x27;策略名称&#x27;, &#x27;strategyName&#x27;], [&#x27;渠道&#x27;, &#x27;channel&#x27;], [&#x27;策略类型&#x27;, &#x27;strategyType&#x27;],
     [&#x27;补贴节点&#x27;, &#x27;node&#x27;], [&#x27;用户 memberID&#x27;, &#x27;memberId&#x27;], [&#x27;订单号&#x27;, &#x27;orderId&#x27;], [&#x27;订单状态&#x27;, &#x27;orderState&#x27;],
-    [&#x27;补贴状态&#x27;, &#x27;subsidyState&#x27;], [&#x27;返现状态&#x27;, &#x27;cashbackState&#x27;], [&#x27;记录创建时间&#x27;, &#x27;createdAt&#x27;],
-    [&#x27;立减（元）&#x27;, &#x27;discount&#x27;, reportMoney], [&#x27;返现（元）&#x27;, &#x27;cashback&#x27;, reportMoney],
-    [&#x27;辅营立减券（元）&#x27;, &#x27;discountCoupon&#x27;, reportMoney], [&#x27;返现券（元）&#x27;, &#x27;cashbackCoupon&#x27;, reportMoney],
-    [&#x27;当前预占（元）&#x27;, &#x27;reserved&#x27;, reportMoney], [&#x27;当前占用（元）&#x27;, &#x27;used&#x27;, reportMoney],
-    [&#x27;累计返还（元）&#x27;, &#x27;returned&#x27;, reportMoney], [&#x27;已提现（元）&#x27;, &#x27;withdrawn&#x27;, reportMoney]
+    [&#x27;补贴状态&#x27;, &#x27;subsidyState&#x27;], [&#x27;记录创建时间&#x27;, &#x27;createdAt&#x27;],
+    [&#x27;总补贴金额（元）&#x27;, &#x27;totalSubsidy&#x27;, reportMoney]
   ];
   const reportScenarios = [
-    { orderState: &#x27;待支付&#x27;, subsidyState: &#x27;已预占&#x27;, cashbackState: &#x27;待出行&#x27;, reserved: 1800, used: 0, returned: 0, withdrawn: 0, reason: &#x27;创单校验通过，已预占库存&#x27; },
-    { orderState: &#x27;已支付&#x27;, subsidyState: &#x27;已参与&#x27;, cashbackState: &#x27;待出行&#x27;, reserved: 0, used: 1800, returned: 0, withdrawn: 0, reason: &#x27;确认参与，预占转为已用&#x27; },
-    { orderState: &#x27;已完成&#x27;, subsidyState: &#x27;已参与&#x27;, cashbackState: &#x27;待提现&#x27;, reserved: 0, used: 1800, returned: 0, withdrawn: 0, reason: &#x27;出行结束，已通过提现资格查询&#x27; },
-    { orderState: &#x27;已完成&#x27;, subsidyState: &#x27;已参与&#x27;, cashbackState: &#x27;已提现&#x27;, reserved: 0, used: 1800, returned: 0, withdrawn: 800, reason: &#x27;返现提现成功&#x27; },
-    { orderState: &#x27;已取消&#x27;, subsidyState: &#x27;已取消&#x27;, cashbackState: &#x27;不涉及&#x27;, reserved: 0, used: 0, returned: 1800, withdrawn: 0, reason: &#x27;超时未支付，库存已返还&#x27; },
-    { orderState: &#x27;创单失败&#x27;, subsidyState: &#x27;已取消&#x27;, cashbackState: &#x27;不涉及&#x27;, reserved: 0, used: 0, returned: 1800, withdrawn: 0, reason: &#x27;辅营创单失败，预占已释放&#x27; },
-    { orderState: &#x27;已完成&#x27;, subsidyState: &#x27;已参与&#x27;, cashbackState: &#x27;不可提现&#x27;, reserved: 0, used: 1800, returned: 0, withdrawn: 0, reason: &#x27;辅营订单部分退款，提现校验未通过&#x27; }
+    { orderState: &#x27;待支付&#x27;, subsidyState: &#x27;已预占&#x27;, withdrawalState: &#x27;待出行&#x27; },
+    { orderState: &#x27;已支付&#x27;, subsidyState: &#x27;已参与&#x27;, withdrawalState: &#x27;待出行&#x27; },
+    { orderState: &#x27;已完成&#x27;, subsidyState: &#x27;已参与&#x27;, withdrawalState: &#x27;待提现&#x27; },
+    { orderState: &#x27;已完成&#x27;, subsidyState: &#x27;已参与&#x27;, withdrawalState: &#x27;已提现&#x27; },
+    { orderState: &#x27;已取消&#x27;, subsidyState: &#x27;已取消&#x27;, withdrawalState: &#x27;不涉及&#x27; },
+    { orderState: &#x27;创单失败&#x27;, subsidyState: &#x27;已取消&#x27;, withdrawalState: &#x27;不涉及&#x27; },
+    { orderState: &#x27;已完成&#x27;, subsidyState: &#x27;已参与&#x27;, withdrawalState: &#x27;不可提现&#x27; }
   ];
   // 订单与策略的演示数据。第二条记录与第一条使用同一订单状态。
   const reportRecords = Array.from({ length: 13 }, (_, index) =&gt; {
@@ -3060,16 +3062,18 @@ html&gt;body{padding:0}&lt;/style&gt;
     const node = index === 0 ? &#x27;B15&#x27; : [&#x27;B25&#x27;, &#x27;B3&#x27;, &#x27;B1&#x27;, &#x27;B15&#x27;][order % 4];
     const scenario = reportScenarios[order % reportScenarios.length];
     const couponNode = node === &#x27;B1&#x27; || node === &#x27;B15&#x27;;
-    return {
+    const record = {
       strategyId: &#x27;DEMO-&#x27; + node + &#x27;-01&#x27;, strategyName: node + &#x27; 火车票补贴&#x27;,
       channel: &#x27;微信小程序&#x27;, strategyType: node === &#x27;B25&#x27; || node === &#x27;B1&#x27; ? &#x27;人工策略&#x27; : &#x27;实时算法策略&#x27;,
       node, memberId: &#x27;M-DEMO-&#x27; + (1001 + order), orderId: &#x27;R-DEMO-&#x27; + (2001 + order),
       createdAt: reportDay(Math.floor(order / 2)) + &#x27; &#x27; + (index === 1 ? &#x27;09:16&#x27; : &#x27;09:15&#x27;),
       discount: 1000, cashback: 800, discountCoupon: couponNode ? 500 : 0, cashbackCoupon: couponNode ? 300 : 0,
-      ...scenario,
-      withdrawn: scenario.withdrawn + (scenario.withdrawn &amp;&amp; couponNode ? 300 : 0),
-      couponState: couponNode ? (scenario.subsidyState === &#x27;已取消&#x27; ? &#x27;辅营立减券已返还&#x27; : scenario.subsidyState === &#x27;已预占&#x27; ? &#x27;已选券&#x27; : &#x27;已用券&#x27;) : &#x27;不涉及&#x27;
+      ...scenario
     };
+    const withdrawals = record.withdrawalState === &#x27;已提现&#x27;
+      ? [{ id: &#x27;WD-DEMO-&#x27; + (2001 + order), time: reportDay(0) + &#x27; 10:30&#x27;, amount: record.cashback + record.cashbackCoupon, state: &#x27;成功&#x27; }]
+      : [];
+    return { ...record, totalSubsidy: totalSubsidy(record), withdrawals };
   }).sort((a, b) =&gt; b.createdAt.localeCompare(a.createdAt));
   let reportFilter = null;
   let reportRows = [];
@@ -3079,11 +3083,23 @@ html&gt;body{padding:0}&lt;/style&gt;
 
   const reportValues = record =&gt; reportColumns.map(([, key, format = String]) =&gt; format(record[key]));
   function showReportDetail(record) {
-    const details = reportValues(record).map((value, index) =&gt; [reportColumns[index][0], value]);
-    details.push([&#x27;最近处理结果&#x27;, record.reason], [&#x27;辅营立减券处理&#x27;, record.couponState]);
-    find(&#x27;#rc-report-detail&#x27;).replaceChildren(make(&#x27;dl&#x27;, {}, details.flatMap(([label, value]) =&gt;
-      [make(&#x27;dt&#x27;, {}, [label]), make(&#x27;dd&#x27;, {}, [value])]
-    )));
+    const describe = entries =&gt; make(&#x27;dl&#x27;, {}, entries.flatMap(([label, value]) =&gt;
+      [make(&#x27;dt&#x27;, {}, [label]), make(&#x27;dd&#x27;, {}, [value])]));
+    const history = record.withdrawals.length ? make(&#x27;div&#x27;, { class: &#x27;list-scroll&#x27; }, [
+      make(&#x27;table&#x27;, {}, [
+        make(&#x27;thead&#x27;, {}, [make(&#x27;tr&#x27;, {}, [&#x27;提现流水号&#x27;, &#x27;提现时间&#x27;, &#x27;金额（元）&#x27;, &#x27;结果&#x27;].map(label =&gt; make(&#x27;th&#x27;, { scope: &#x27;col&#x27; }, [label])))]),
+        make(&#x27;tbody&#x27;, {}, record.withdrawals.map(item =&gt; make(&#x27;tr&#x27;, {},
+          [item.id, item.time, reportMoney(item.amount), item.state].map(value =&gt; make(&#x27;td&#x27;, {}, [value])))))
+      ])
+    ]) : make(&#x27;p&#x27;, { class: &#x27;tip&#x27; }, [&#x27;暂无提现记录&#x27;]);
+    find(&#x27;#rc-report-detail&#x27;).replaceChildren(
+      describe([[&#x27;订单号&#x27;, record.orderId], [&#x27;策略&#x27;, record.strategyName + &#x27;（&#x27; + record.strategyId + &#x27;）&#x27;]]),
+      make(&#x27;h3&#x27;, {}, [&#x27;补贴明细&#x27;]),
+      describe([...subsidyAmounts.map(([label, key]) =&gt; [label, &#x27;¥&#x27; + reportMoney(record[key])]), [&#x27;总补贴金额&#x27;, &#x27;¥&#x27; + reportMoney(record.totalSubsidy)]]),
+      make(&#x27;h3&#x27;, {}, [&#x27;提现记录&#x27;]),
+      describe([[&#x27;提现状态&#x27;, record.withdrawalState]]),
+      history
+    );
     find(&#x27;#rc-report-dialog&#x27;).showModal();
   }
   function renderReport() {
@@ -3093,7 +3109,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     const offset = (reportPage - 1) * size;
     const entries = reportRows.slice(offset, offset + size).map(record =&gt; make(&#x27;tr&#x27;, {}, [
       ...reportValues(record).map(value =&gt; make(&#x27;td&#x27;, {}, [value])),
-      make(&#x27;td&#x27;, {}, [button(&#x27;查看详情&#x27;, () =&gt; showReportDetail(record), &#x27;link&#x27;)])
+      make(&#x27;td&#x27;, {}, [button(&#x27;查询明细&#x27;, () =&gt; showReportDetail(record), &#x27;link&#x27;)])
     ]));
     if (!entries.length) entries.push(make(&#x27;tr&#x27;, {}, [
       make(&#x27;td&#x27;, { class: &#x27;empty-row&#x27;, colspan: reportColumns.length + 1 }, [reportFilter ? &#x27;暂无符合条件的记录&#x27; : &#x27;点击查询加载数据&#x27;])
@@ -3107,14 +3123,10 @@ html&gt;body{padding:0}&lt;/style&gt;
     find(&#x27;#rc-report-refresh&#x27;).disabled = !reportFilter;
     const summary = find(&#x27;#rc-report-summary&#x27;);
     summary.hidden = !reportFilter;
-    const total = key =&gt; reportMoney(reportRows.reduce((sum, record) =&gt; sum + record[key], 0));
     summary.replaceChildren(...[
       [&#x27;订单数&#x27;, new Set(reportRows.map(record =&gt; record.orderId)).size],
       [&#x27;策略记录数&#x27;, reportRows.length],
-      [&#x27;当前预占&#x27;, &#x27;¥&#x27; + total(&#x27;reserved&#x27;)],
-      [&#x27;当前占用&#x27;, &#x27;¥&#x27; + total(&#x27;used&#x27;)],
-      [&#x27;累计返还&#x27;, &#x27;¥&#x27; + total(&#x27;returned&#x27;)],
-      [&#x27;已提现&#x27;, &#x27;¥&#x27; + total(&#x27;withdrawn&#x27;)]
+      [&#x27;总补贴金额&#x27;, &#x27;¥&#x27; + reportMoney(reportRows.reduce((sum, record) =&gt; sum + record.totalSubsidy, 0))]
     ].map(([label, value]) =&gt; make(&#x27;span&#x27;, {}, [label + &#x27; &#x27;, make(&#x27;strong&#x27;, {}, [String(value)])])));
   }
   function queryReport(filters) {
