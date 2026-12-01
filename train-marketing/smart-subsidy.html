@@ -10,7 +10,7 @@
 
 </head>
 <body>
-<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="火车票智能补贴配置原型" data-srcdoc="&lt;!doctype html&gt;
+<iframe id="codex-visualization" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer" title="火车票智能补贴配置原型" data-srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
@@ -1848,6 +1848,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     &lt;button type=&quot;button&quot; data-page=&quot;list&quot; class=&quot;cursor-interaction&quot;&gt;主页&lt;/button&gt;
     &lt;button type=&quot;button&quot; data-page=&quot;list&quot; class=&quot;cursor-interaction&quot;&gt;智能补贴策略 &lt;span aria-hidden=&quot;true&quot;&gt;×&lt;/span&gt;&lt;/button&gt;
     &lt;button type=&quot;button&quot; data-page=&quot;edit&quot; class=&quot;active cursor-interaction&quot;&gt;● 智能补贴策略-新增 &lt;span aria-hidden=&quot;true&quot;&gt;×&lt;/span&gt;&lt;/button&gt;
+    &lt;button type=&quot;button&quot; data-page=&quot;report&quot; class=&quot;new-feature cursor-interaction&quot;&gt;智能补贴参与记录&lt;/button&gt;
     &lt;button type=&quot;button&quot; data-page=&quot;exclusions&quot; class=&quot;cursor-interaction&quot;&gt;辅营商品不可抵扣规则 &lt;span aria-hidden=&quot;true&quot;&gt;×&lt;/span&gt;&lt;/button&gt;
   &lt;/nav&gt;
   &lt;main&gt;
@@ -1856,6 +1857,45 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;header class=&quot;box-heading list-heading&quot;&gt;&lt;h2&gt;智能补贴策略&lt;/h2&gt;&lt;button class=&quot;solid cursor-interaction&quot; type=&quot;button&quot; id=&quot;rc-new&quot;&gt;新增策略&lt;/button&gt;&lt;/header&gt;
       &lt;div class=&quot;list-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;策略名称&lt;/th&gt;&lt;th&gt;业务类型&lt;/th&gt;&lt;th&gt;补贴节点&lt;/th&gt;&lt;th&gt;状态&lt;/th&gt;&lt;th&gt;操作&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;rc-records&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
     &lt;/section&gt;
+    &lt;section id=&quot;rc-report&quot; class=&quot;box new-feature&quot; aria-label=&quot;智能补贴参与记录&quot; hidden&gt;
+      &lt;header class=&quot;box-heading&quot;&gt;&lt;h2&gt;智能补贴参与记录&lt;/h2&gt;&lt;/header&gt;
+      &lt;div class=&quot;box-body&quot;&gt;
+        &lt;form id=&quot;rc-report-filter&quot; role=&quot;search&quot; aria-label=&quot;筛选参与记录&quot;&gt;
+          &lt;div class=&quot;report-filters&quot;&gt;
+            &lt;label&gt;策略 ID&lt;input name=&quot;strategyId&quot; class=&quot;control&quot; placeholder=&quot;请输入策略 ID&quot;&gt;&lt;/label&gt;
+            &lt;label&gt;用户 memberID&lt;input name=&quot;memberId&quot; class=&quot;control&quot; placeholder=&quot;请输入 memberID&quot;&gt;&lt;/label&gt;
+            &lt;label&gt;订单号&lt;input name=&quot;orderId&quot; class=&quot;control&quot; placeholder=&quot;请输入订单号&quot;&gt;&lt;/label&gt;
+            &lt;label&gt;订单状态&lt;select name=&quot;orderState&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;待支付&lt;/option&gt;&lt;option&gt;已支付&lt;/option&gt;&lt;option&gt;已完成&lt;/option&gt;&lt;option&gt;已取消&lt;/option&gt;&lt;option&gt;创单失败&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+            &lt;label&gt;补贴状态&lt;select name=&quot;subsidyState&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;已预占&lt;/option&gt;&lt;option&gt;已参与&lt;/option&gt;&lt;option&gt;已取消&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+            &lt;label&gt;返现状态&lt;select name=&quot;cashbackState&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;待出行&lt;/option&gt;&lt;option&gt;待提现&lt;/option&gt;&lt;option&gt;已提现&lt;/option&gt;&lt;option&gt;不可提现&lt;/option&gt;&lt;option&gt;不涉及&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+            &lt;label&gt;补贴节点&lt;select name=&quot;node&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;B1&lt;/option&gt;&lt;option&gt;B15&lt;/option&gt;&lt;option&gt;B25&lt;/option&gt;&lt;option&gt;B3&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+            &lt;label&gt;策略类型&lt;select name=&quot;strategyType&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;人工策略&lt;/option&gt;&lt;option&gt;实时算法策略&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+            &lt;label&gt;渠道&lt;select name=&quot;channel&quot; class=&quot;control&quot;&gt;&lt;option value=&quot;&quot;&gt;全部&lt;/option&gt;&lt;option&gt;微信小程序&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+            &lt;div class=&quot;report-date&quot;&gt;&lt;span&gt;参与记录创建日期&lt;/span&gt;&lt;div class=&quot;range&quot;&gt;&lt;input type=&quot;date&quot; name=&quot;from&quot; class=&quot;control&quot; aria-label=&quot;开始日期&quot; required&gt;&lt;span&gt;至&lt;/span&gt;&lt;input type=&quot;date&quot; name=&quot;to&quot; class=&quot;control&quot; aria-label=&quot;结束日期&quot; required&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;filter-actions&quot;&gt;
+            &lt;button type=&quot;button&quot; class=&quot;solid&quot; id=&quot;rc-report-query&quot;&gt;查询&lt;/button&gt;
+            &lt;button type=&quot;button&quot; class=&quot;plain&quot; id=&quot;rc-report-reset&quot;&gt;重置&lt;/button&gt;
+            &lt;button type=&quot;button&quot; class=&quot;plain&quot; id=&quot;rc-report-refresh&quot; disabled&gt;刷新&lt;/button&gt;
+            &lt;button type=&quot;button&quot; class=&quot;plain&quot; id=&quot;rc-report-export&quot; disabled&gt;导出 CSV&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/form&gt;
+        &lt;p class=&quot;tip&quot; id=&quot;rc-report-status&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+        &lt;div class=&quot;report-summary&quot; id=&quot;rc-report-summary&quot; hidden&gt;&lt;/div&gt;
+        &lt;div class=&quot;list-scroll&quot; tabindex=&quot;0&quot; aria-label=&quot;参与记录表，可横向滚动&quot;&gt;
+          &lt;table class=&quot;report-table&quot;&gt;&lt;thead&gt;&lt;tr id=&quot;rc-report-head&quot;&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;rc-report-rows&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;exclusion-pages&quot; aria-label=&quot;记录分页&quot;&gt;
+          &lt;span id=&quot;rc-report-count&quot;&gt;共 0 条&lt;/span&gt;
+          &lt;label&gt;每页&lt;select id=&quot;rc-report-size&quot; class=&quot;control&quot;&gt;&lt;option&gt;10&lt;/option&gt;&lt;option&gt;20&lt;/option&gt;&lt;option&gt;50&lt;/option&gt;&lt;/select&gt;条&lt;/label&gt;
+          &lt;div class=&quot;page-buttons&quot;&gt;&lt;button id=&quot;rc-report-prev&quot; class=&quot;page-control&quot; type=&quot;button&quot; aria-label=&quot;记录上一页&quot;&gt;‹&lt;/button&gt;&lt;span id=&quot;rc-report-page&quot;&gt;1 / 1&lt;/span&gt;&lt;button id=&quot;rc-report-next&quot; class=&quot;page-control&quot; type=&quot;button&quot; aria-label=&quot;记录下一页&quot;&gt;›&lt;/button&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+    &lt;dialog class=&quot;exclusion-dialog new-feature&quot; id=&quot;rc-report-dialog&quot; aria-labelledby=&quot;rc-report-title&quot;&gt;
+      &lt;header&gt;&lt;h2 id=&quot;rc-report-title&quot;&gt;参与记录详情&lt;/h2&gt;&lt;button type=&quot;button&quot; class=&quot;close-modal&quot; id=&quot;rc-report-close&quot; aria-label=&quot;关闭记录详情&quot;&gt;×&lt;/button&gt;&lt;/header&gt;
+      &lt;div class=&quot;dialog-body&quot; id=&quot;rc-report-detail&quot;&gt;&lt;/div&gt;
+    &lt;/dialog&gt;
     &lt;section id=&quot;rc-exclusions&quot; aria-label=&quot;辅营商品不可抵扣规则&quot; hidden&gt;
       &lt;p class=&quot;exclusion-intro&quot;&gt;按辅营商品分类四字码配置不参与火车票辅营通用券抵扣的商品，规则实时生效，未配置商品默认可抵扣&lt;/p&gt;
       &lt;div class=&quot;exclusion-filters&quot; role=&quot;search&quot; aria-label=&quot;查询不可抵扣规则&quot;&gt;
@@ -2008,6 +2048,21 @@ html&gt;body{padding:0}&lt;/style&gt;
               &lt;p class=&quot;tip&quot;&gt;配置后由 B3 支付挽留查询接口返回。&lt;/p&gt;
             &lt;/div&gt;&lt;/div&gt;
           &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+      &lt;section class=&quot;box new-feature&quot; id=&quot;rc-warning&quot; data-business=&quot;rail&quot; aria-labelledby=&quot;rc-warning-title&quot;&gt;
+        &lt;header class=&quot;box-heading&quot;&gt;&lt;h2 id=&quot;rc-warning-title&quot;&gt;预警配置&lt;/h2&gt;&lt;/header&gt;
+        &lt;div class=&quot;box-body&quot;&gt;
+          &lt;div class=&quot;row&quot;&gt;&lt;label for=&quot;rc-warning-amount&quot;&gt;补贴预警值：&lt;/label&gt;&lt;div&gt;
+            &lt;div class=&quot;money&quot;&gt;&lt;input type=&quot;number&quot; class=&quot;control short number&quot; id=&quot;rc-warning-amount&quot; min=&quot;0&quot; step=&quot;0.01&quot; value=&quot;0&quot; required&gt;&lt;small&gt;（单位：元）&lt;/small&gt;&lt;/div&gt;
+            &lt;p class=&quot;tip&quot;&gt;总可用补贴库存降至预警值或以下时通知。填 0 关闭预警。&lt;/p&gt;
+          &lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;row&quot;&gt;&lt;label for=&quot;rc-warning-search&quot;&gt;通知人：&lt;/label&gt;&lt;div&gt;
+            &lt;input class=&quot;control wide&quot; id=&quot;rc-warning-search&quot; placeholder=&quot;输入人员姓名或工号添加&quot; autocomplete=&quot;off&quot;&gt;
+            &lt;div class=&quot;warning-people&quot; id=&quot;rc-warning-selected&quot; aria-label=&quot;已选通知人&quot;&gt;&lt;/div&gt;
+            &lt;div class=&quot;warning-people&quot; id=&quot;rc-warning-results&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+            &lt;p class=&quot;tip&quot;&gt;预警开启时至少选择一人。原型可搜索「值班」或工号 DEMO1001。&lt;/p&gt;
+          &lt;/div&gt;&lt;/div&gt;
         &lt;/div&gt;
       &lt;/section&gt;
       &lt;footer class=&quot;actions&quot;&gt;&lt;span id=&quot;rc-status&quot; role=&quot;status&quot;&gt;示例策略 · 原型草稿&lt;/span&gt;&lt;button type=&quot;button&quot; data-page=&quot;list&quot; class=&quot;plain cursor-interaction&quot;&gt;取消&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;rc-save&quot; class=&quot;solid cursor-interaction&quot;&gt;保存草稿&lt;/button&gt;&lt;/footer&gt;
@@ -2178,6 +2233,22 @@ html&gt;body{padding:0}&lt;/style&gt;
   #rail-config .page-control, #rail-config #rc-current-page { display: inline-grid; place-items: center; border: 0; border-radius: 3px; min-width: 23px; min-height: 25px; background: #f3f4f6; color: #606266; }
   #rail-config #rc-current-page { background: var(--rc-blue); color: #fff; }
   #rail-config .page-control:disabled { color: #a9aeb9; }
+  #rail-config .new-feature { --rc-purple: #6d368f; }
+  #rail-config .new-feature :is(h2,.tip,label,.chip,.chip button,.link,th,td,dt,dd,.report-summary,button.plain),
+  #rail-config .workspace-tabs button.new-feature:not(.active), #rail-config .breadcrumbs .new-feature { color: var(--rc-purple); }
+  #rail-config .workspace-tabs button.new-feature.active { background: var(--rc-purple); border-color: var(--rc-purple); }
+  #rail-config .new-feature :is(input,select) { color: var(--rc-purple); }
+  #rail-config .warning-people { display: flex; gap: 6px; flex-wrap: wrap; }
+  #rail-config .warning-people:not(:empty) { margin-top: 6px; }
+  #rail-config .report-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(185px,1fr)); gap: 9px 12px; margin-bottom: 13px; }
+  #rail-config .report-filters label, #rail-config .report-date { display: grid; gap: 4px; }
+  #rail-config .report-date { grid-column: 1 / -1; }
+  #rail-config .report-summary { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0; background: #f8f2fc; padding: 8px 11px; }
+  #rail-config .report-table { min-width: 1430px; margin-top: 9px; border: 1px solid var(--rc-divider); white-space: nowrap; }
+  #rail-config .report-table td, #rail-config .report-table th { border-right: 1px solid var(--rc-divider); }
+  #rail-config .report-table .empty-row { text-align: center; padding: 20px; }
+  #rail-config #rc-report-detail dl { display: grid; grid-template-columns: minmax(100px,1fr) 2fr; margin: 0; gap: 7px 12px; }
+  #rail-config #rc-report-detail dd { margin: 0; overflow-wrap: anywhere; }
   #rail-config .exclusion-dialog { width: min(590px, calc(100% - 24px)); max-height: calc(100% - 20px); overflow: auto; padding: 0; border: 1px solid #e6e7eb; border-radius: 4px; background: var(--rc-panel); color: var(--rc-text); box-shadow: 0 3px 12px #0003; }
   #rail-config .exclusion-dialog::backdrop { background: #0007; }
   #rail-config .exclusion-dialog header { display: flex; justify-content: space-between; align-items: center; padding: 12px 17px; border-bottom: 1px solid var(--rc-divider); }
@@ -2680,8 +2751,11 @@ html&gt;body{padding:0}&lt;/style&gt;
     editor.hidden = page !== &#x27;edit&#x27;;
     find(&#x27;#rc-list&#x27;).hidden = page !== &#x27;list&#x27;;
     find(&#x27;#rc-exclusions&#x27;).hidden = page !== &#x27;exclusions&#x27;;
+    find(&#x27;#rc-report&#x27;).hidden = page !== &#x27;report&#x27;;
     find(&#x27;#rc-crumb-parent&#x27;).textContent = page === &#x27;exclusions&#x27; ? &#x27;商品中心&#x27; : &#x27;智能补贴&#x27;;
-    find(&#x27;#rc-crumb&#x27;).textContent = page === &#x27;exclusions&#x27; ? &#x27;辅营商品不可抵扣规则&#x27; : &#x27;智能补贴策略&#x27;;
+    const crumb = find(&#x27;#rc-crumb&#x27;);
+    crumb.textContent = page === &#x27;report&#x27; ? &#x27;智能补贴参与记录&#x27; : page === &#x27;exclusions&#x27; ? &#x27;辅营商品不可抵扣规则&#x27; : &#x27;智能补贴策略&#x27;;
+    crumb.classList.toggle(&#x27;new-feature&#x27;, page === &#x27;report&#x27;);
     const tabs = all(&#x27;.workspace-tabs button&#x27;);
     tabs.forEach((tab, index) =&gt; {
       const active = index &gt; 0 &amp;&amp; tab.dataset.page === page;
@@ -2695,6 +2769,35 @@ html&gt;body{padding:0}&lt;/style&gt;
   }
   const recordInputs = () =&gt; all(&#x27;#rc-editor input[name], #rc-editor select[name], #rc-editor textarea[name]&#x27;)
     .filter(input =&gt; !input.closest(&#x27;#rc-rules, #rc-times, #rc-experiment&#x27;));
+  const warningAmount = find(&#x27;#rc-warning-amount&#x27;);
+  const warningSearch = find(&#x27;#rc-warning-search&#x27;);
+  const notificationStaff = [
+    { id: &#x27;DEMO1001&#x27;, name: &#x27;营销值班（示例）&#x27; },
+    { id: &#x27;DEMO1002&#x27;, name: &#x27;运营值班（示例）&#x27; },
+    { id: &#x27;DEMO1003&#x27;, name: &#x27;补贴运营（示例）&#x27; }
+  ];
+  let warningRecipients = [];
+  function renderWarningRecipients() {
+    const staffLabel = staff =&gt; staff.name + &#x27; · &#x27; + staff.id;
+    const selected = notificationStaff.filter(staff =&gt; warningRecipients.includes(staff.id));
+    find(&#x27;#rc-warning-selected&#x27;).replaceChildren(...selected.map(staff =&gt; make(&#x27;span&#x27;, { class: &#x27;chip&#x27; }, [
+      staffLabel(staff), button(&#x27;×&#x27;, () =&gt; {
+        warningRecipients = warningRecipients.filter(id =&gt; id !== staff.id);
+        renderWarningRecipients();
+      }, &#x27;&#x27;, &#x27;移除&#x27; + staff.name)
+    ])));
+    const query = warningSearch.value.trim().toLowerCase();
+    const matches = notificationStaff.filter(staff =&gt; !warningRecipients.includes(staff.id) &amp;&amp; staffLabel(staff).toLowerCase().includes(query));
+    find(&#x27;#rc-warning-results&#x27;).replaceChildren(...(!query ? [] : matches.length ? matches.map(staff =&gt;
+      button(&#x27;添加 &#x27; + staffLabel(staff), () =&gt; {
+        warningRecipients.push(staff.id);
+        warningSearch.value = &#x27;&#x27;;
+        renderWarningRecipients();
+        warningSearch.focus();
+      })
+    ) : [make(&#x27;p&#x27;, { class: &#x27;tip&#x27; }, [&#x27;暂无可添加的通知人。&#x27;])]));
+  }
+  warningSearch.addEventListener(&#x27;input&#x27;, renderWarningRecipients);
   function snapshot() {
     const business = read(&#x27;business&#x27;);
     const rail = business === &#x27;火车票&#x27;;
@@ -2713,6 +2816,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       id: read(&#x27;id&#x27;), name: String(read(&#x27;name&#x27;)).trim(), business,
       node,
       data, modules: structuredClone(modules), moduleId,
+      warning: rail ? { amount: warningAmount.value, recipients: [...warningRecipients] } : null,
       retentionImage: rail &amp;&amp; node === &#x27;B3&#x27; ? retentionImage : null,
       experiment: rail &amp;&amp; loadedExperimentId ? { id: loadedExperimentId, groups: selectedExperimentGroups() } : null,
       periods: [...times.children].map(entry =&gt; [...entry.querySelectorAll(&#x27;input&#x27;)].map(input =&gt; input.value))
@@ -2730,6 +2834,10 @@ html&gt;body{padding:0}&lt;/style&gt;
     modules.railFallback ??= [structuredClone(railDefaults)];
     for (const model of [...modules.rail, ...modules.railFallback]) delete model.conditions.辅营产品;
     moduleId = record.moduleId;
+    warningAmount.value = record.warning?.amount ?? &#x27;0&#x27;;
+    warningRecipients = [...(record.warning?.recipients ?? [])];
+    warningSearch.value = &#x27;&#x27;;
+    renderWarningRecipients();
     experimentId.value = record.experiment?.id ?? &#x27;&#x27;;
     renderExperimentGroups(experimentId.value, record.experiment?.groups);
     experimentStatus.textContent = loadedExperimentId ? &#x27;请选择策略适用的分组，可多选。&#x27; : &#x27;不填写实验号时，不限制实验分流。&#x27;;
@@ -2913,6 +3021,9 @@ html&gt;body{padding:0}&lt;/style&gt;
       const field = editor.elements.namedItem(name);
       if (!field.value || !field.validity.valid) return showError(&#x27;请填写有效的&#x27; + label + &#x27;。&#x27;, field);
     }
+    if (rail &amp;&amp; !warningAmount.validity.valid) return showError(&#x27;请输入非负金额，最多两位小数。&#x27;, warningAmount);
+    if (rail &amp;&amp; Number(warningAmount.value) &gt; Number(read(&#x27;stock&#x27;))) return showError(&#x27;补贴预警值不得高于库存总额。&#x27;, warningAmount);
+    if (rail &amp;&amp; Number(warningAmount.value) &gt; 0 &amp;&amp; !warningRecipients.length) return showError(&#x27;开启预警时请至少添加一位通知人。&#x27;, warningSearch);
     if (late) record.modules[group].forEach(model =&gt; {
       model.offers = applicableOffers(model, late);
     });
@@ -2920,10 +3031,149 @@ html&gt;body{padding:0}&lt;/style&gt;
     status.removeAttribute(&#x27;data-error&#x27;);
     status.textContent = &#x27;已保存草稿，可在策略列表查看。&#x27;;
   });
+  const reportForm = find(&#x27;#rc-report-filter&#x27;);
+  const reportStatus = find(&#x27;#rc-report-status&#x27;);
+  const reportDate = new Intl.DateTimeFormat(&#x27;sv-SE&#x27;, { timeZone: &#x27;Asia/Shanghai&#x27;, year: &#x27;numeric&#x27;, month: &#x27;2-digit&#x27;, day: &#x27;2-digit&#x27; });
+  const reportDay = daysAgo =&gt; reportDate.format(Date.now() - daysAgo * 86400000);
+  const reportMoney = cents =&gt; (cents / 100).toFixed(2);
+  const reportColumns = [
+    [&#x27;策略 ID&#x27;, &#x27;strategyId&#x27;], [&#x27;策略名称&#x27;, &#x27;strategyName&#x27;], [&#x27;渠道&#x27;, &#x27;channel&#x27;], [&#x27;策略类型&#x27;, &#x27;strategyType&#x27;],
+    [&#x27;补贴节点&#x27;, &#x27;node&#x27;], [&#x27;用户 memberID&#x27;, &#x27;memberId&#x27;], [&#x27;订单号&#x27;, &#x27;orderId&#x27;], [&#x27;订单状态&#x27;, &#x27;orderState&#x27;],
+    [&#x27;补贴状态&#x27;, &#x27;subsidyState&#x27;], [&#x27;返现状态&#x27;, &#x27;cashbackState&#x27;], [&#x27;记录创建时间&#x27;, &#x27;createdAt&#x27;],
+    [&#x27;立减（元）&#x27;, &#x27;discount&#x27;, reportMoney], [&#x27;返现（元）&#x27;, &#x27;cashback&#x27;, reportMoney],
+    [&#x27;辅营立减券（元）&#x27;, &#x27;discountCoupon&#x27;, reportMoney], [&#x27;返现券（元）&#x27;, &#x27;cashbackCoupon&#x27;, reportMoney],
+    [&#x27;当前预占（元）&#x27;, &#x27;reserved&#x27;, reportMoney], [&#x27;当前占用（元）&#x27;, &#x27;used&#x27;, reportMoney],
+    [&#x27;累计返还（元）&#x27;, &#x27;returned&#x27;, reportMoney], [&#x27;已提现（元）&#x27;, &#x27;withdrawn&#x27;, reportMoney]
+  ];
+  const reportScenarios = [
+    { orderState: &#x27;待支付&#x27;, subsidyState: &#x27;已预占&#x27;, cashbackState: &#x27;待出行&#x27;, reserved: 1800, used: 0, returned: 0, withdrawn: 0, reason: &#x27;创单校验通过，已预占库存&#x27; },
+    { orderState: &#x27;已支付&#x27;, subsidyState: &#x27;已参与&#x27;, cashbackState: &#x27;待出行&#x27;, reserved: 0, used: 1800, returned: 0, withdrawn: 0, reason: &#x27;确认参与，预占转为已用&#x27; },
+    { orderState: &#x27;已完成&#x27;, subsidyState: &#x27;已参与&#x27;, cashbackState: &#x27;待提现&#x27;, reserved: 0, used: 1800, returned: 0, withdrawn: 0, reason: &#x27;出行结束，已通过提现资格查询&#x27; },
+    { orderState: &#x27;已完成&#x27;, subsidyState: &#x27;已参与&#x27;, cashbackState: &#x27;已提现&#x27;, reserved: 0, used: 1800, returned: 0, withdrawn: 800, reason: &#x27;返现提现成功&#x27; },
+    { orderState: &#x27;已取消&#x27;, subsidyState: &#x27;已取消&#x27;, cashbackState: &#x27;不涉及&#x27;, reserved: 0, used: 0, returned: 1800, withdrawn: 0, reason: &#x27;超时未支付，库存已返还&#x27; },
+    { orderState: &#x27;创单失败&#x27;, subsidyState: &#x27;已取消&#x27;, cashbackState: &#x27;不涉及&#x27;, reserved: 0, used: 0, returned: 1800, withdrawn: 0, reason: &#x27;辅营创单失败，预占已释放&#x27; },
+    { orderState: &#x27;已完成&#x27;, subsidyState: &#x27;已参与&#x27;, cashbackState: &#x27;不可提现&#x27;, reserved: 0, used: 1800, returned: 0, withdrawn: 0, reason: &#x27;辅营订单部分退款，提现校验未通过&#x27; }
+  ];
+  // 订单与策略的演示数据。第二条记录与第一条使用同一订单状态。
+  const reportRecords = Array.from({ length: 13 }, (_, index) =&gt; {
+    const order = Math.max(0, index - 1);
+    const node = index === 0 ? &#x27;B15&#x27; : [&#x27;B25&#x27;, &#x27;B3&#x27;, &#x27;B1&#x27;, &#x27;B15&#x27;][order % 4];
+    const scenario = reportScenarios[order % reportScenarios.length];
+    const couponNode = node === &#x27;B1&#x27; || node === &#x27;B15&#x27;;
+    return {
+      strategyId: &#x27;DEMO-&#x27; + node + &#x27;-01&#x27;, strategyName: node + &#x27; 火车票补贴&#x27;,
+      channel: &#x27;微信小程序&#x27;, strategyType: node === &#x27;B25&#x27; || node === &#x27;B1&#x27; ? &#x27;人工策略&#x27; : &#x27;实时算法策略&#x27;,
+      node, memberId: &#x27;M-DEMO-&#x27; + (1001 + order), orderId: &#x27;R-DEMO-&#x27; + (2001 + order),
+      createdAt: reportDay(Math.floor(order / 2)) + &#x27; &#x27; + (index === 1 ? &#x27;09:16&#x27; : &#x27;09:15&#x27;),
+      discount: 1000, cashback: 800, discountCoupon: couponNode ? 500 : 0, cashbackCoupon: couponNode ? 300 : 0,
+      ...scenario,
+      withdrawn: scenario.withdrawn + (scenario.withdrawn &amp;&amp; couponNode ? 300 : 0),
+      couponState: couponNode ? (scenario.subsidyState === &#x27;已取消&#x27; ? &#x27;辅营立减券已返还&#x27; : scenario.subsidyState === &#x27;已预占&#x27; ? &#x27;已选券&#x27; : &#x27;已用券&#x27;) : &#x27;不涉及&#x27;
+    };
+  }).sort((a, b) =&gt; b.createdAt.localeCompare(a.createdAt));
+  let reportFilter = null;
+  let reportRows = [];
+  let reportPage = 1;
+  const reportIntro = &#x27;演示数据。默认查询近 7 天，点击「查询」加载。可按订单号或策略 ID 定位。&#x27;;
+  find(&#x27;#rc-report-head&#x27;).append(...reportColumns.map(([label]) =&gt; make(&#x27;th&#x27;, { scope: &#x27;col&#x27; }, [label])), make(&#x27;th&#x27;, { scope: &#x27;col&#x27; }, [&#x27;操作&#x27;]));
+
+  const reportValues = record =&gt; reportColumns.map(([, key, format = String]) =&gt; format(record[key]));
+  function showReportDetail(record) {
+    const details = reportValues(record).map((value, index) =&gt; [reportColumns[index][0], value]);
+    details.push([&#x27;最近处理结果&#x27;, record.reason], [&#x27;辅营立减券处理&#x27;, record.couponState]);
+    find(&#x27;#rc-report-detail&#x27;).replaceChildren(make(&#x27;dl&#x27;, {}, details.flatMap(([label, value]) =&gt;
+      [make(&#x27;dt&#x27;, {}, [label]), make(&#x27;dd&#x27;, {}, [value])]
+    )));
+    find(&#x27;#rc-report-dialog&#x27;).showModal();
+  }
+  function renderReport() {
+    const size = Number(find(&#x27;#rc-report-size&#x27;).value);
+    const pages = Math.max(1, Math.ceil(reportRows.length / size));
+    reportPage = Math.max(1, Math.min(reportPage, pages));
+    const offset = (reportPage - 1) * size;
+    const entries = reportRows.slice(offset, offset + size).map(record =&gt; make(&#x27;tr&#x27;, {}, [
+      ...reportValues(record).map(value =&gt; make(&#x27;td&#x27;, {}, [value])),
+      make(&#x27;td&#x27;, {}, [button(&#x27;查看详情&#x27;, () =&gt; showReportDetail(record), &#x27;link&#x27;)])
+    ]));
+    if (!entries.length) entries.push(make(&#x27;tr&#x27;, {}, [
+      make(&#x27;td&#x27;, { class: &#x27;empty-row&#x27;, colspan: reportColumns.length + 1 }, [reportFilter ? &#x27;暂无符合条件的记录&#x27; : &#x27;点击查询加载数据&#x27;])
+    ]));
+    find(&#x27;#rc-report-rows&#x27;).replaceChildren(...entries);
+    find(&#x27;#rc-report-count&#x27;).textContent = &#x27;共 &#x27; + reportRows.length + &#x27; 条&#x27;;
+    find(&#x27;#rc-report-page&#x27;).textContent = reportPage + &#x27; / &#x27; + pages;
+    find(&#x27;#rc-report-prev&#x27;).disabled = reportPage === 1;
+    find(&#x27;#rc-report-next&#x27;).disabled = reportPage === pages;
+    find(&#x27;#rc-report-export&#x27;).disabled = !reportRows.length;
+    find(&#x27;#rc-report-refresh&#x27;).disabled = !reportFilter;
+    const summary = find(&#x27;#rc-report-summary&#x27;);
+    summary.hidden = !reportFilter;
+    const total = key =&gt; reportMoney(reportRows.reduce((sum, record) =&gt; sum + record[key], 0));
+    summary.replaceChildren(...[
+      [&#x27;订单数&#x27;, new Set(reportRows.map(record =&gt; record.orderId)).size],
+      [&#x27;策略记录数&#x27;, reportRows.length],
+      [&#x27;当前预占&#x27;, &#x27;¥&#x27; + total(&#x27;reserved&#x27;)],
+      [&#x27;当前占用&#x27;, &#x27;¥&#x27; + total(&#x27;used&#x27;)],
+      [&#x27;累计返还&#x27;, &#x27;¥&#x27; + total(&#x27;returned&#x27;)],
+      [&#x27;已提现&#x27;, &#x27;¥&#x27; + total(&#x27;withdrawn&#x27;)]
+    ].map(([label, value]) =&gt; make(&#x27;span&#x27;, {}, [label + &#x27; &#x27;, make(&#x27;strong&#x27;, {}, [String(value)])])));
+  }
+  function queryReport(filters) {
+    const { from, to, ...fields } = filters;
+    if (!from || !to || from &gt; to) {
+      reportStatus.textContent = &#x27;请选择有效的日期范围。&#x27;;
+      return;
+    }
+    reportFilter = filters;
+    reportRows = reportRecords.filter(record =&gt;
+      record.createdAt.slice(0, 10) &gt;= from &amp;&amp; record.createdAt.slice(0, 10) &lt;= to &amp;&amp;
+      Object.entries(fields).every(([key, value]) =&gt; !value || String(record[key]).toLowerCase() === value.toLowerCase())
+    );
+    reportPage = 1;
+    reportStatus.textContent = &#x27;演示数据。汇总及导出使用当前已查询的全部记录。&#x27;;
+    renderReport();
+  }
+  function resetReport() {
+    reportForm.reset();
+    reportForm.elements.from.value = reportDay(6);
+    reportForm.elements.to.value = reportDay(0);
+    reportFilter = null;
+    reportRows = [];
+    reportPage = 1;
+    reportStatus.textContent = reportIntro;
+    renderReport();
+  }
+  function queryReportFromForm() {
+    queryReport(Object.fromEntries([...new FormData(reportForm)].map(([key, value]) =&gt; [key, value.trim()])));
+  }
+  find(&#x27;#rc-report-query&#x27;).addEventListener(&#x27;click&#x27;, queryReportFromForm);
+  reportForm.addEventListener(&#x27;keydown&#x27;, event =&gt; {
+    if (event.key !== &#x27;Enter&#x27; || !event.target.matches(&#x27;input&#x27;)) return;
+    event.preventDefault();
+    queryReportFromForm();
+  });
+  find(&#x27;#rc-report-reset&#x27;).addEventListener(&#x27;click&#x27;, resetReport);
+  find(&#x27;#rc-report-refresh&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; queryReport(reportFilter));
+  find(&#x27;#rc-report-size&#x27;).addEventListener(&#x27;change&#x27;, () =&gt; { reportPage = 1; renderReport(); });
+  find(&#x27;#rc-report-prev&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { reportPage -= 1; renderReport(); });
+  find(&#x27;#rc-report-next&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { reportPage += 1; renderReport(); });
+  find(&#x27;#rc-report-close&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; find(&#x27;#rc-report-dialog&#x27;).close());
+  find(&#x27;#rc-report-export&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    const rows = [reportColumns.map(([label]) =&gt; label), ...reportRows.map(reportValues)];
+    const csv = rows.map(row =&gt; row.map(value =&gt; &#x27;&quot;&#x27; + String(value).replaceAll(&#x27;&quot;&#x27;, &#x27;&quot;&quot;&#x27;) + &#x27;&quot;&#x27;).join(&#x27;,&#x27;)).join(&#x27;\r\n&#x27;);
+    const url = URL.createObjectURL(new Blob([&#x27;\ufeff&#x27;, csv], { type: &#x27;text/csv;charset=utf-8&#x27; }));
+    const download = make(&#x27;a&#x27;, { href: url, download: &#x27;智能补贴参与记录.csv&#x27; });
+    // Keep the local download out of the preview&#x27;s external-link handler.
+    download.addEventListener(&#x27;click&#x27;, event =&gt; event.stopPropagation(), { once: true });
+    root.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() =&gt; URL.revokeObjectURL(url), 1000);
+  });
+  resetReport();
   showPage(&#x27;edit&#x27;, false);
   window.addEventListener(&#x27;message&#x27;, event =&gt; {
     if (event.source !== window.parent || event.data?.type !== &#x27;rail-prototype-open-page&#x27;) return;
-    if (event.data.page === &#x27;exclusions&#x27; || event.data.page === &#x27;edit&#x27;) showPage(event.data.page, false);
+    if ([&#x27;exclusions&#x27;, &#x27;report&#x27;, &#x27;edit&#x27;].includes(event.data.page)) showPage(event.data.page, false);
   });
 })();
 &lt;/script&gt;
@@ -3792,7 +4042,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     }
   }
   const openRequestedPage = () => {
-    const page = window.location.hash === '#exclusions' ? 'exclusions' : 'edit';
+    const page = ['exclusions', 'report'].includes(window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'edit';
     frame.contentWindow?.postMessage({ type: 'rail-prototype-open-page', page }, '*');
   };
   frame.addEventListener('load', openRequestedPage);
