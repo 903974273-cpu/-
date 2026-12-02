@@ -2157,15 +2157,24 @@ html&gt;body{padding:0}&lt;/style&gt;
   #rail-config .module-content .row:last-child { margin-bottom: 0; }
   #rail-config .condition-panel, #rail-config .offer-panel { border: 1px solid var(--rc-divider); background: #f7f8fa; border-radius: 4px; padding: 11px 12px; }
   #rail-config .condition-panel .choices { min-height: auto; }
-  #rail-config .chip-select { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; border: 1px solid var(--rc-border); border-radius: 4px; background: var(--rc-panel); padding: 3px 6px; }
-  #rail-config .chip-select select { border: 0; min-height: 26px; flex: 1 1 110px; width: auto; }
   #rail-config .chip { display: inline-flex; align-items: center; gap: 5px; padding: 0 5px 0 7px; border: 1px solid #d9ecff; border-radius: 3px; color: #2376cc; background: #ecf5ff; font-size: 12px; }
   #rail-config .chip button { min-height: 24px; border: 0; background: transparent; color: #2376cc; padding: 0 2px; }
   #rail-config .shelf-change { --rc-orange: #a4490a; }
-  #rail-config label.shelf-change span, #rail-config .shelf-change :is(.label,.tip,label,select,.chip,.chip button) { color: var(--rc-orange); }
-  #rail-config .shelf-change .chip { background: #fff4e7; border-color: #f6d3ac; }
-  #rail-config .shelf-strategy { display: grid; gap: 4px; margin-top: 8px; }
-  #rail-config .shelf-strategy label { font-size: 12px; }
+  #rail-config label.shelf-change span, #rail-config .shelf-change :is(.label,.tip,.shelf-trigger,.shelf-heading) { color: var(--rc-orange); }
+  #rail-config .shelf-cascade { position: relative; max-width: 590px; }
+  #rail-config .shelf-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+  #rail-config .shelf-trigger[aria-expanded=&quot;true&quot;] { border-color: #d48548; }
+  #rail-config .shelf-trigger[aria-expanded=&quot;true&quot;] .shelf-chevron { transform: rotate(180deg); }
+  #rail-config .shelf-menu { position: absolute; z-index: 8; inset: calc(100% + 4px) 0 auto; display: grid; grid-template-columns: minmax(108px, 1fr) minmax(0, 2fr); border: 1px solid #f0cda9; border-radius: 5px; background: var(--rc-panel); box-shadow: 0 4px 14px #2222; }
+  #rail-config .shelf-menu section + section { border-left: 1px solid var(--rc-divider); }
+  #rail-config .shelf-heading { padding: 8px 10px; background: #fff4e7; border-bottom: 1px solid #f7e3cf; font-size: 12px; overflow-wrap: anywhere; }
+  #rail-config .shelf-menu .shelf-options { display: block; max-height: 210px; overflow: auto; padding: 4px; }
+  #rail-config .shelf-option { display: flex; align-items: center; justify-content: space-between; gap: 3px; border-radius: 3px; }
+  #rail-config .shelf-option:is(:hover,[data-active]) { background: #fff4e7; }
+  #rail-config .shelf-options label { flex: 1; padding: 4px 6px; overflow-wrap: anywhere; }
+  #rail-config .shelf-option .shelf-next { padding: 0 6px; min-height: 28px; color: var(--rc-orange); }
+  #rail-config .shelf-option .shelf-next:disabled { color: var(--rc-placeholder); cursor: default; }
+  #rail-config .shelf-empty { padding: 5px 8px; color: #62666c; }
   #rail-config .price-range { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto; align-items: center; gap: 6px; }
   #rail-config .tier-list { display: grid; gap: 8px; }
   #rail-config .tier { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr) 46px; align-items: center; gap: 10px; }
@@ -2297,6 +2306,11 @@ html&gt;body{padding:0}&lt;/style&gt;
   const status = find(&#x27;#rc-status&#x27;);
   const rules = find(&#x27;#rc-rules&#x27;);
   const times = find(&#x27;#rc-times&#x27;);
+  document.addEventListener(&#x27;pointerdown&#x27;, event =&gt; {
+    for (const trigger of rules.querySelectorAll(&#x27;.shelf-trigger[aria-expanded=&quot;true&quot;]&#x27;)) {
+      if (!trigger.parentElement.contains(event.target)) trigger.click();
+    }
+  });
   const railForms = [&#x27;立减&#x27;, &#x27;辅营立减券&#x27;, &#x27;返现&#x27;, &#x27;返现券&#x27;];
   // 模拟实验平台按实验号返回的分组。
   const experimentGroups = new Map([
@@ -2422,45 +2436,89 @@ html&gt;body{padding:0}&lt;/style&gt;
     });
     return make(&#x27;div&#x27;, { class: &#x27;price-range&#x27; }, [inputs[0], separator, inputs[1], &#x27;元&#x27;]);
   }
-  function chooseMultiple(label, choices, selected, onAdd, onRemove, placeholder, display = value =&gt; value) {
-    const available = choices.filter(value =&gt; !selected.includes(value));
-    const chips = selected.map(value =&gt; make(&#x27;span&#x27;, { class: &#x27;chip&#x27; }, [
-      display(value), button(&#x27;×&#x27;, () =&gt; onRemove(value), &#x27;&#x27;, &#x27;移除&#x27; + value)
-    ]));
-    const select = dropdown(label, available, &#x27;&#x27;, value =&gt; { if (value) onAdd(value); }, placeholder, display);
-    select.disabled = !available.length;
-    return make(&#x27;div&#x27;, { class: &#x27;chip-select&#x27; }, [...chips, select]);
-  }
-  function shelfConditionRow(shelves, refresh) {
-    const selections = Object.keys(shelves);
-    const parent = chooseMultiple(&#x27;货架&#x27;, Object.keys(shelfStrategies), selections, id =&gt; {
-      shelves[id] = [];
-      refresh();
-    }, id =&gt; { delete shelves[id]; refresh(); }, &#x27;请选择货架&#x27;);
-    const children = selections.map(shelfId =&gt; {
-      const strategies = shelfStrategies[shelfId] ?? {};
-      const ids = Object.keys(strategies);
-      const label = shelfId + &#x27; 货架策略&#x27;;
-      const child = chooseMultiple(label, ids, shelves[shelfId], id =&gt; {
-        shelves[shelfId].push(id);
-        refresh();
-      }, id =&gt; {
-        shelves[shelfId] = shelves[shelfId].filter(value =&gt; value !== id);
-        refresh();
-      }, ids.length ? &#x27;请选择货架策略&#x27; : &#x27;该货架暂无策略&#x27;, id =&gt; strategies[id] ? id + &#x27;-&#x27; + strategies[id] : id);
-      return make(&#x27;div&#x27;, { class: &#x27;shelf-strategy&#x27; }, [make(&#x27;label&#x27;, {}, [label]), child]);
+  function shelfConditionRow(shelves, moduleId) {
+    const title = &#x27;货架及货架策略&#x27;;
+    const menuId = &#x27;rc-shelf-menu-&#x27; + moduleId;
+    const summary = make(&#x27;span&#x27;);
+    const trigger = button(&#x27;&#x27;, () =&gt; setOpen(menu.hidden), &#x27;control shelf-trigger&#x27;, title);
+    trigger.setAttribute(&#x27;aria-controls&#x27;, menuId);
+    trigger.append(summary, make(&#x27;span&#x27;, { class: &#x27;shelf-chevron&#x27;, &#x27;aria-hidden&#x27;: &#x27;true&#x27; }, [&#x27;⌄&#x27;]));
+    const strategyHeading = make(&#x27;div&#x27;, { class: &#x27;shelf-heading&#x27;, id: menuId + &#x27;-strategies&#x27; });
+    const strategyOptions = make(&#x27;div&#x27;, { class: &#x27;choices shelf-options&#x27;, id: menuId + &#x27;-options&#x27;, role: &#x27;group&#x27;, &#x27;aria-labelledby&#x27;: strategyHeading.id });
+    const shelfOptions = make(&#x27;div&#x27;, { class: &#x27;choices shelf-options&#x27;, role: &#x27;group&#x27;, &#x27;aria-label&#x27;: &#x27;货架&#x27; });
+    const menu = make(&#x27;div&#x27;, { class: &#x27;shelf-menu&#x27;, id: menuId }, [
+      make(&#x27;section&#x27;, {}, [make(&#x27;div&#x27;, { class: &#x27;shelf-heading&#x27; }, [&#x27;货架&#x27;]), shelfOptions]),
+      make(&#x27;section&#x27;, {}, [strategyHeading, strategyOptions])
+    ]);
+    const cascade = make(&#x27;div&#x27;, { class: &#x27;shelf-cascade&#x27; }, [trigger, menu]);
+    let activeShelf = Object.keys(shelves)[0];
+
+    function setOpen(open) {
+      menu.hidden = !open;
+      trigger.setAttribute(&#x27;aria-expanded&#x27;, String(open));
+    }
+    function updateSummary() {
+      const chosen = Object.values(shelves);
+      const count = chosen.reduce((sum, ids) =&gt; sum + ids.length, 0);
+      summary.textContent = chosen.length ? &#x27;已选 &#x27; + chosen.length + &#x27; 个货架、&#x27; + count + &#x27; 个策略&#x27; : &#x27;请选择货架及货架策略&#x27;;
+    }
+    function showStrategies(shelfId) {
+      activeShelf = shelfId;
+      for (const item of shelfOptions.children) {
+        const active = item.dataset.shelf === activeShelf;
+        item.toggleAttribute(&#x27;data-active&#x27;, active);
+        item.querySelector(&#x27;button&#x27;).setAttribute(&#x27;aria-expanded&#x27;, String(active));
+      }
+      strategyHeading.textContent = activeShelf ? activeShelf + &#x27; 货架策略&#x27; : &#x27;货架策略&#x27;;
+      const entries = Object.entries(shelfStrategies[shelfId] ?? {});
+      strategyOptions.replaceChildren(...entries.map(([id, name]) =&gt;
+        option(&#x27;checkbox&#x27;, undefined, id + &#x27;-&#x27; + name, shelves[shelfId].includes(id), checked =&gt; {
+          shelves[shelfId] = checked ? [...shelves[shelfId], id] : shelves[shelfId].filter(value =&gt; value !== id);
+          updateSummary();
+        })
+      ));
+      if (!entries.length) strategyOptions.append(make(&#x27;p&#x27;, { class: &#x27;shelf-empty&#x27; }, [activeShelf ? &#x27;该货架暂无策略&#x27; : &#x27;请先选择货架&#x27;]));
+    }
+    for (const id of Object.keys(shelfStrategies)) {
+      const next = button(&#x27;›&#x27;, () =&gt; showStrategies(id), &#x27;link shelf-next&#x27;, &#x27;查看 &#x27; + id + &#x27; 的货架策略&#x27;);
+      next.disabled = !Object.hasOwn(shelves, id);
+      next.setAttribute(&#x27;aria-controls&#x27;, strategyOptions.id);
+      const checkbox = option(&#x27;checkbox&#x27;, undefined, id, !next.disabled, checked =&gt; {
+        next.disabled = !checked;
+        if (checked) {
+          shelves[id] = [];
+          showStrategies(id);
+        } else {
+          delete shelves[id];
+          if (activeShelf === id) showStrategies(Object.keys(shelves)[0]);
+        }
+        updateSummary();
+      });
+      shelfOptions.append(make(&#x27;div&#x27;, { class: &#x27;shelf-option&#x27;, &#x27;data-shelf&#x27;: id }, [checkbox, next]));
+    }
+    cascade.addEventListener(&#x27;focusout&#x27;, event =&gt; {
+      if (event.relatedTarget &amp;&amp; !cascade.contains(event.relatedTarget)) setOpen(false);
     });
+    cascade.addEventListener(&#x27;keydown&#x27;, event =&gt; {
+      if (event.key !== &#x27;Escape&#x27; || menu.hidden) return;
+      event.preventDefault();
+      trigger.focus();
+      setOpen(false);
+    });
+    setOpen(false);
+    updateSummary();
+    showStrategies(activeShelf);
     const field = row(&#x27;货架&#x27;, make(&#x27;div&#x27;, { class: &#x27;condition-panel&#x27; }, [
-      parent, ...children,
-      make(&#x27;p&#x27;, { class: &#x27;tip&#x27; }, [&#x27;先选货架，再选各货架下的策略，均可多选。货架策略留空时匹配该货架的全部策略。数据源为辅营，原型使用模拟数据。&#x27;])
+      cascade,
+      make(&#x27;p&#x27;, { class: &#x27;tip&#x27; }, [&#x27;展开后在左侧多选货架，在右侧多选对应策略。货架策略留空时匹配该货架的全部策略。数据源为辅营，原型使用模拟数据。&#x27;])
     ]));
     field.classList.add(&#x27;shelf-change&#x27;);
     return field;
   }
-  function railConditionRows(model, refresh) {
+  function railConditionRows(model) {
     return railConditions.filter(label =&gt; Object.hasOwn(model.conditions, label)).map(label =&gt; {
       const values = model.conditions[label];
-      if (label === &#x27;货架&#x27;) return shelfConditionRow(values, refresh);
+      if (label === &#x27;货架&#x27;) return shelfConditionRow(values, model.id);
       if (label === &#x27;坐席&#x27;) {
         const choices = make(&#x27;div&#x27;, { class: &#x27;choices condition-panel&#x27;, role: &#x27;group&#x27;, &#x27;aria-label&#x27;: &#x27;坐席&#x27; }, seats.map(value =&gt;
           option(&#x27;checkbox&#x27;, &#x27;seat-&#x27; + model.id, value, values.includes(value), checked =&gt; {
@@ -2598,7 +2656,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         &#x27;查询时将全部已启用的规则条件传给算法，由算法返回补贴形式和金额。算法接口超时或调用失败时，满足兜底条件才按下方人工配置补贴。&#x27;
       ]));
       const body = make(&#x27;div&#x27;, { class: &#x27;module-content&#x27; }, [row(rail ? &#x27;条件配置&#x27; : &#x27;规则&#x27;, conditionContent)]);
-      if (rail) body.append(...railConditionRows(model, update));
+      if (rail) body.append(...railConditionRows(model));
       else for (const [label, value] of Object.entries(model.conditions)) {
         const input = make(&#x27;input&#x27;, { class: &#x27;control medium&#x27;, &#x27;aria-label&#x27;: label, &#x27;data-rule-value&#x27;: model.id + &#x27;-&#x27; + label,
           type: /下限|上限|天数/.test(label) ? &#x27;number&#x27; : &#x27;text&#x27;, min: &#x27;0&#x27;, placeholder: &#x27;请输入&#x27; + label });
@@ -3055,7 +3113,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     const failed = errors.findIndex(Boolean);
     if (failed !== -1) {
       const error = errors[failed];
-      const selector = error.includes(&#x27;货架&#x27;) ? &#x27;select[aria-label=&quot;货架&quot;]&#x27; : &#x27;[type=&quot;number&quot;]&#x27;;
+      const selector = error.includes(&#x27;货架&#x27;) ? &#x27;.shelf-trigger&#x27; : &#x27;[type=&quot;number&quot;]&#x27;;
       return showError(error, rules.children[failed].querySelector(selector));
     }
     for (const [label,name] of budgets) {
