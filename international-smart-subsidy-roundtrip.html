@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>国际智能补贴往返配置原型</title>
+<style>
+:root {
+  color-scheme: light;
+  --text: #303133;
+  --label: #606266;
+  --muted: #909399;
+  --line: #dcdfe6;
+  --divider: #e9edf3;
+  --blue: #409eff;
+  --blue-dark: #2676c8;
+  --blue-light: #f2f8ff;
+  --danger: #f56c6c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--text); font: 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+h1, h2, p { margin: 0; }
+h1 { padding: 17px 24px; font-size: 16px; font-weight: 500; border-bottom: 1px solid var(--divider); }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button, input:not([type=checkbox]):not([type=radio]), select {
+  min-height: 33px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--label);
+}
+input::placeholder { color: #a9afb9; }
+button:hover { border-color: #a0cfff; color: var(--blue-dark); }
+button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+button.primary:hover { background: #2a85e8; }
+button.text-button { border-color: transparent; color: var(--blue-dark); background: transparent; }
+button.remove-module { margin-left: auto; color: #bd4c4c; }
+:focus-visible { outline: 2px solid #2e86e0; outline-offset: 2px; }
+input[type=checkbox], input[type=radio] { width: 15px; height: 15px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+.choice { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; }
+.choice:has(input[type=radio]:checked) { color: var(--blue-dark); font-weight: 600; }
+main { padding: 21px 24px 28px; }
+.form-row { display: grid; grid-template-columns: 195px minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 13px; }
+.field-label { padding-top: 5px; text-align: right; color: var(--label); white-space: nowrap; }
+.required::before { content: "*"; margin-right: 5px; color: var(--danger); }
+.inline { min-height: 33px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; }
+.weekdays { gap: 8px clamp(12px, 2.3vw, 36px); }
+.note { margin-top: 6px; display: flex; align-items: baseline; gap: 5px; color: var(--label); font-size: 13px; }
+.note-icon { align-self: center; flex: 0 0 13px; height: 13px; line-height: 13px; border-radius: 100%; background: var(--label); color: #fff; text-align: center; font: bold 10px/13px Georgia, serif; }
+.time-rows { display: grid; gap: 6px; margin-top: 9px; }
+.time-row { display: flex; align-items: center; gap: 8px; }
+.time { flex: 0 1 230px; min-width: 0; width: 100%; }
+.frequency { gap: 0; max-width: 550px; }
+.frequency input { flex: 1 1 150px; min-width: 0; border-radius: 4px 0 0 4px !important; }
+.frequency select { border-left: 0; border-radius: 0 4px 4px 0; background: #f5f7fa; }
+.audience { width: 182px; max-width: 100%; }
+.experiment-actions { gap: 8px; }
+.experiment-actions input { width: 182px; max-width: 100%; }
+.experiment-distribution { gap: 7px 15px; }
+.experiment-groups { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.experiment-groups:empty { display: none; }
+.experiment-status { color: var(--label); font-size: 13px; }
+.rule-card { margin-top: 17px; border: 1px solid var(--divider); border-radius: 5px; box-shadow: 0 2px 10px #2333470c; }
+.module-bar { min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 19px; border-bottom: 1px solid var(--divider); }
+.module-bar h2 { margin-right: 2px; font-size: 15px; font-weight: 500; }
+.rule-content { padding: 13px 18px 5px; }
+.rule-picker { grid-template-columns: 177px minmax(0, 1fr); margin-bottom: 0; }
+.rule-options { display: flex; align-items: center; flex-wrap: wrap; min-height: 33px; gap: 5px 18px; }
+.rule-options .choice { gap: 6px; }
+.conditions { margin-left: 189px; }
+.condition { max-width: 700px; margin-top: 10px; border: 1px solid var(--divider); border-radius: 4px; overflow: hidden; }
+.condition-title { margin: 0; padding: 7px 12px; border-bottom: 1px solid var(--divider); background: #f6f8fb; font-size: 14px; font-weight: 600; }
+.condition-body { display: grid; gap: 7px; padding: 9px 12px; }
+.condition-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px; align-items: start; }
+.condition-label { padding-top: 5px; color: var(--label); text-align: right; }
+.condition-controls { min-height: 32px; display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
+.direction-picker .condition-controls { gap: 8px 21px; }
+.direction-picker .choice:has(input:checked) { color: var(--blue-dark); }
+.condition .condition-controls select, .condition .condition-controls input:not([type=checkbox]) { min-height: 31px; }
+.condition input[type=text] { width: min(220px, 100%); }
+.condition input[type=number] { width: 96px; }
+.direction-hint { color: var(--muted); font-size: 13px; }
+#modules[data-trip-type="1"] .round-trip-only,
+#modules[data-trip-type="2"] .single-trip-only { display: none; }
+.payout { border-top: 1px solid var(--divider); margin-top: 12px; padding-top: 12px; }
+.payout .form-row { grid-template-columns: 177px minmax(0, 1fr); margin-bottom: 8px; }
+.payout-number { width: 137px; text-align: center; }
+.payout .inline { gap: 7px; }
+.unit { color: var(--label); }
+.unit span { color: #e65c56; }
+.coupon { width: 183px; max-width: 100%; }
+[hidden] { display: none !important; }
+@media (max-width: 1050px) {
+  .form-row { grid-template-columns: 165px minmax(0, 1fr); }
+  .conditions { margin-left: 159px; }
+  .rule-picker, .payout .form-row { grid-template-columns: 147px minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  main { padding: 13px 12px 20px; }
+  h1 { padding: 13px 12px; }
+  .form-row, .payout .form-row, .condition-row { grid-template-columns: 1fr; gap: 2px; }
+  .field-label { text-align: left; }
+  .module-bar, .rule-content { padding-left: 10px; padding-right: 10px; }
+  .conditions { margin-left: 0; }
+  .condition-label { text-align: left; }
+}
+</style>
+</head>
+<body>
+<h1>国际策略规则</h1>
+<main>
+  <div class="form-row">
+    <span class="field-label" id="trip-label">行程类型：</span>
+    <div class="inline" role="radiogroup" aria-labelledby="trip-label">
+      <label class="choice"><input type="radio" name="trip-type" value="1">单程</label>
+      <label class="choice"><input type="radio" name="trip-type" value="2" checked>往返</label>
+    </div>
+  </div>
+  <div class="form-row">
+    <span class="field-label required" id="week-label">周期补贴：</span>
+    <div class="inline weekdays" role="group" aria-labelledby="week-label">
+      <label class="choice"><input type="checkbox">周一</label>
+      <label class="choice"><input type="checkbox">周二</label>
+      <label class="choice"><input type="checkbox">周三</label>
+      <label class="choice"><input type="checkbox">周四</label>
+      <label class="choice"><input type="checkbox">周五</label>
+      <label class="choice"><input type="checkbox">周六</label>
+      <label class="choice"><input type="checkbox">周日</label>
+    </div>
+  </div>
+  <div class="form-row">
+    <span class="field-label required">补贴时间(多段)：</span>
+    <div>
+      <button class="primary" id="add-time" type="button">添加时间段</button>
+      <p class="note"><span class="note-icon" aria-hidden="true">i</span>在任意一个补贴时间段内即可参与。开始时间须早于结束时间，各时间段不可交叉。</p>
+      <div class="time-rows" id="time-rows"></div>
+    </div>
+  </div>
+  <div class="form-row">
+    <label class="field-label" for="frequency">周期内补贴次数：</label>
+    <div>
+      <div class="inline frequency">
+        <input id="frequency" type="number" min="1" placeholder="请输入，不填则代表不限制">
+        <select aria-label="次数限制周期"><option>不限制</option><option>每日</option><option>每周</option></select>
+      </div>
+      <p class="note"><span class="note-icon" aria-hidden="true">i</span>用户参与次数超过周期内上限后，无法继续参与补贴。</p>
+    </div>
+  </div>
+  <div class="form-row">
+    <label class="field-label" for="audience">人群限制：</label>
+    <div class="inline"><select id="audience" class="audience"><option>不限制</option><option>国际机票新客</option><option>国际机票老客</option><option>如来标签</option><option>先知标签</option></select></div>
+  </div>
+  <div class="form-row">
+    <label class="field-label" for="experiment-id">实验号：</label>
+    <div>
+      <div class="inline experiment-actions">
+        <input type="text" id="experiment-id" name="experimentId" placeholder="请输入实验号，如 10001" aria-describedby="experiment-hint" autocomplete="off">
+        <button type="button" class="primary" id="query-experiment-groups">获取实验分组</button>
+      </div>
+      <p class="note" id="experiment-hint"><span class="note-icon" aria-hidden="true">i</span>留空时不限制实验分流。</p>
+    </div>
+  </div>
+  <div class="form-row">
+    <span class="field-label" id="experiment-groups-label">实验分组：</span>
+    <div class="inline experiment-distribution">
+      <div class="experiment-groups" id="experiment-groups" role="group" aria-labelledby="experiment-groups-label"></div>
+      <span class="experiment-status" id="experiment-status" role="status">获取实验分组后可勾选，支持多选。</span>
+    </div>
+  </div>
+  <div id="modules"></div>
+</main>
+<template id="module-template">
+  <article class="rule-card">
+    <div class="module-bar">
+      <h2 class="module-title"></h2>
+      <button type="button" data-action="copy">复制</button>
+      <button type="button" data-action="add">新增条件模块</button>
+      <button type="button" class="text-button remove-module" data-action="remove">删除模块</button>
+    </div>
+    <div class="rule-content">
+      <div class="form-row rule-picker">
+        <span class="field-label">规则：</span>
+        <div class="rule-options" role="group" aria-label="规则条件"></div>
+      </div>
+      <div class="conditions"></div>
+      <div class="payout">
+        <div class="form-row">
+          <span class="field-label">补贴金额类型：</span>
+          <div class="inline"><label class="choice"><input type="radio" checked>膨胀券</label></div>
+        </div>
+        <div class="form-row">
+          <label class="field-label required">补贴金额：</label>
+          <div class="inline"><input type="number" min="0" class="payout-number" value="0" aria-label="补贴金额"><span class="unit">（单位:<span>元</span>）</span></div>
+        </div>
+        <div class="form-row">
+          <label class="field-label required">确认补贴金额：</label>
+          <div class="inline"><input type="number" min="0" class="payout-number" value="0" aria-label="确认补贴金额"><span class="unit">（单位:<span>元</span>）</span></div>
+        </div>
+        <div class="form-row">
+          <label class="field-label required">基础券活动：</label>
+          <div class="inline"><select class="coupon" aria-label="基础券活动"><option value="">请选择</option><option>国际机票基础券（示例）</option></select></div>
+        </div>
+        <div class="form-row">
+          <label class="field-label required">膨胀券活动：</label>
+          <div class="inline"><select class="coupon" aria-label="膨胀券活动"><option value="">请选择</option><option>国际机票膨胀券（示例）</option></select></div>
+        </div>
+      </div>
+    </div>
+  </article>
+</template>
+<script>
+const definitions = [
+  { label: '出发城市', mode: true, placeholder: '请输入城市三字码' },
+  { label: '抵达城市', mode: true, placeholder: '请输入城市三字码' },
+  { label: '出发国家', mode: true, placeholder: '请输入国家代码' },
+  { label: '抵达国家', mode: true, placeholder: '请输入国家代码' },
+  { label: '指定航线（城市三字码）', fieldLabel: '指定航线', placeholder: '如 SHA-TYO' },
+  { label: '最小提前天数', number: true, scopeHint: '按去程起飞日期计算' },
+  { label: '最大提前天数', number: true, scopeHint: '按去程起飞日期计算' },
+  { label: '国际产品规则', mode: true, placeholder: '请输入产品代码', scopeHint: '适用于整个往返行程' }
+];
+const modules = document.querySelector('#modules');
+const tripTypes = Array.from(document.querySelectorAll('[name="trip-type"]'));
+let nextModule = 1;
+
+// 原型用的实验平台示例数据。
+const experimentFixtures = new Map([
+  ['10001', [['A', 'A 组（对照组）'], ['B', 'B 组（实验组）'], ['C', 'C 组（实验组）']]],
+  ['10002', [['A', 'A 组（对照组）'], ['B', 'B 组（实验组）']]]
+]);
+const experimentId = document.querySelector('#experiment-id');
+const experimentGroups = document.querySelector('#experiment-groups');
+const experimentStatus = document.querySelector('#experiment-status');
+const experimentPrompt = '获取实验分组后可勾选，支持多选。';
+let loadedExperimentId = '';
+
+function queryExperimentGroups() {
+  const id = experimentId.value.trim();
+  if (id && id === loadedExperimentId) return;
+  const groups = experimentFixtures.get(id);
+  if (!groups) {
+    experimentStatus.textContent = id ? '未找到实验分组，原型可试用 10001 或 10002。' : '请输入实验号后获取分组。';
+    return;
+  }
+  for (const [value, name] of groups) {
+    const option = document.createElement('label');
+    option.className = 'choice';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.name = 'experimentGroup';
+    checkbox.value = value;
+    option.append(checkbox, name);
+    experimentGroups.append(option);
+  }
+  loadedExperimentId = id;
+  experimentStatus.textContent = '示例分组，可多选。';
+}
+
+experimentId.addEventListener('input', () => {
+  if (experimentId.value.trim() === loadedExperimentId && loadedExperimentId) return;
+  loadedExperimentId = '';
+  experimentGroups.replaceChildren();
+  experimentStatus.textContent = experimentPrompt;
+});
+experimentId.addEventListener('keydown', event => {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  queryExperimentGroups();
+});
+document.querySelector('#query-experiment-groups').addEventListener('click', queryExperimentGroups);
+
+function addTime(start = '', end = '', removable = true) {
+  const row = document.createElement('div');
+  row.className = 'time-row';
+  row.innerHTML = '<input class="time" type="time" step="1" aria-label="开始时间"><span>–</span><input class="time" type="time" step="1" aria-label="结束时间">';
+  const times = row.querySelectorAll('input');
+  times[0].value = start;
+  times[1].value = end;
+  if (removable) {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'text-button';
+    remove.textContent = '删除';
+    remove.addEventListener('click', () => row.remove());
+    row.append(remove);
+  }
+  document.querySelector('#time-rows').append(row);
+  return times[0];
+}
+function createRuleField(definition, prefix, value = '') {
+  const row = document.createElement('div');
+  row.className = 'condition-row';
+  const labelText = prefix + (definition.fieldLabel || definition.label);
+  const label = document.createElement('label');
+  label.className = 'condition-label';
+  label.textContent = labelText + '：';
+  const controls = document.createElement('div');
+  controls.className = 'condition-controls';
+  const input = document.createElement('input');
+  input.setAttribute('aria-label', labelText);
+  input.type = definition.number ? 'number' : 'text';
+  input.value = value;
+  if (definition.number) input.min = 0;
+  else input.placeholder = definition.placeholder;
+  if (definition.mode) {
+    const mode = document.createElement('select');
+    mode.setAttribute('aria-label', labelText + '匹配模式');
+    mode.innerHTML = '<option value="1">选中</option><option value="0">排除</option>';
+    controls.append(mode);
+  }
+  controls.append(input);
+  if (definition.number) controls.append('天');
+  row.append(label, controls);
+  return row;
+}
+function createRules(module, showExample) {
+  const options = module.querySelector('.rule-options');
+  const conditions = module.querySelector('.conditions');
+  definitions.forEach((definition, index) => {
+    const choice = document.createElement('label');
+    choice.className = 'choice';
+    const conditionToggle = document.createElement('input');
+    conditionToggle.type = 'checkbox';
+    conditionToggle.checked = showExample && index === 0;
+    choice.append(conditionToggle, definition.label);
+    options.append(choice);
+
+    const detail = document.createElement('section');
+    detail.className = 'condition';
+    detail.hidden = !conditionToggle.checked;
+    detail.innerHTML = '<h3 class="condition-title"></h3><div class="condition-body"></div>';
+    detail.querySelector('h3').textContent = definition.fieldLabel || definition.label;
+    const body = detail.querySelector('.condition-body');
+    conditions.append(detail);
+    conditionToggle.addEventListener('change', () => { detail.hidden = !conditionToggle.checked; });
+
+    const singleField = createRuleField(definition, '');
+    if (definition.scopeHint) {
+      const scope = document.createElement('span');
+      scope.className = 'direction-hint round-trip-only';
+      scope.textContent = definition.scopeHint;
+      singleField.querySelector('.condition-controls').append(scope);
+      body.append(singleField);
+      return;
+    }
+
+    const directionRow = document.createElement('div');
+    directionRow.className = 'condition-row direction-picker round-trip-only';
+    directionRow.innerHTML = '<span class="condition-label">适用行程：</span><div class="condition-controls" role="group"></div>';
+    body.append(directionRow);
+    const picker = directionRow.querySelector('.condition-controls');
+    picker.setAttribute('aria-label', definition.label + '适用行程');
+    const hint = document.createElement('span');
+    hint.className = 'direction-hint';
+    hint.textContent = '请选择适用行程';
+    singleField.classList.add('single-trip-only');
+    body.append(singleField);
+
+    const directionToggles = ['去程', '返程'].map((direction, directionIndex) => {
+      const directionChoice = document.createElement('label');
+      directionChoice.className = 'choice';
+      const toggle = document.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.checked = conditionToggle.checked;
+      directionChoice.append(toggle, direction);
+      picker.append(directionChoice);
+
+      const exampleValue = conditionToggle.checked ? ['SHA', 'TYO'][directionIndex] : '';
+      const field = createRuleField(definition, direction, exampleValue);
+      field.classList.add('round-trip-only');
+      field.hidden = !toggle.checked;
+      body.append(field);
+      toggle.addEventListener('change', () => {
+        field.hidden = !toggle.checked;
+        hint.hidden = directionToggles.some(directionToggle => directionToggle.checked);
+      });
+      return toggle;
+    });
+    hint.hidden = directionToggles.some(toggle => toggle.checked);
+    picker.append(hint);
+  });
+}
+function updateTripType() {
+  modules.dataset.tripType = tripTypes[1].checked ? '2' : '1';
+}
+function updateModuleActions() {
+  for (const module of modules.children) module.querySelector('.remove-module').hidden = modules.children.length < 2;
+}
+function addModule({ source, examples } = {}) {
+  const module = document.querySelector('#module-template').content.firstElementChild.cloneNode(true);
+  module.querySelector('h2').textContent = '规则模块–CLGZ' + nextModule++ + '：';
+  createRules(module, Boolean(examples));
+  if (source) {
+    const priorControls = source.querySelectorAll('input, select');
+    module.querySelectorAll('input, select').forEach((control, index) => {
+      const prior = priorControls[index];
+      if (control.type === 'checkbox' || control.type === 'radio') {
+        control.checked = prior.checked;
+        control.dispatchEvent(new Event('change'));
+      } else {
+        control.value = prior.value;
+      }
+    });
+    source.after(module);
+  } else {
+    modules.append(module);
+  }
+  module.querySelector('[data-action="copy"]').addEventListener('click', () => addModule({ source: module }).scrollIntoView({ block: 'nearest' }));
+  module.querySelector('[data-action="add"]').addEventListener('click', () => addModule().scrollIntoView({ block: 'nearest' }));
+  module.querySelector('[data-action="remove"]').addEventListener('click', () => {
+    module.remove();
+    updateModuleActions();
+  });
+  updateTripType();
+  updateModuleActions();
+  return module;
+}
+tripTypes.forEach(type => type.addEventListener('change', updateTripType));
+document.querySelector('#add-time').addEventListener('click', () => addTime().focus());
+addTime('00:00:00', '23:59:59', false);
+addModule({ examples: true });
+</script>
+</body>
+</html>
