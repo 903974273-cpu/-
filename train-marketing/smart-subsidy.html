@@ -2028,6 +2028,10 @@ html&gt;body{padding:0}&lt;/style&gt;
       &lt;section class=&quot;box&quot; id=&quot;rc-rail-display&quot; aria-labelledby=&quot;rc-rail-display-title&quot; hidden&gt;
         &lt;header class=&quot;box-heading&quot;&gt;&lt;h2 id=&quot;rc-rail-display-title&quot;&gt;外显配置&lt;/h2&gt;&lt;/header&gt;
         &lt;div class=&quot;box-body&quot;&gt;
+          &lt;div class=&quot;row&quot;&gt;&lt;label for=&quot;rc-activity-rules&quot;&gt;活动规则：&lt;/label&gt;&lt;div&gt;
+            &lt;textarea class=&quot;control wide&quot; id=&quot;rc-activity-rules&quot; name=&quot;activityRules&quot; rows=&quot;3&quot; placeholder=&quot;请输入活动规则&quot; aria-describedby=&quot;rc-activity-rules-tip&quot;&gt;&lt;/textarea&gt;
+            &lt;p class=&quot;tip&quot; id=&quot;rc-activity-rules-tip&quot;&gt;选填，配置后随补贴查询及提现资格查询结果返回。&lt;/p&gt;
+          &lt;/div&gt;&lt;/div&gt;
           &lt;div data-rail-display=&quot;B1&quot; hidden&gt;
             &lt;div class=&quot;row&quot;&gt;&lt;label for=&quot;rc-b1-label&quot;&gt;B1 优惠标签文案：&lt;/label&gt;&lt;div&gt;
               &lt;input class=&quot;control medium&quot; id=&quot;rc-b1-label&quot; name=&quot;b1Label&quot; placeholder=&quot;请输入优惠标签文案&quot;&gt;
@@ -2688,7 +2692,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     find(&#x27;#rc-copy-row&#x27;).hidden = !styles.includes(&#x27;文案样式&#x27;);
     find(&#x27;#rc-image-row&#x27;).hidden = !styles.includes(&#x27;图片样式&#x27;);
     const railNode = kind() === &#x27;rail&#x27; ? read(&#x27;railNode&#x27;) : &#x27;&#x27;;
-    find(&#x27;#rc-rail-display&#x27;).hidden = ![&#x27;B1&#x27;, &#x27;B3&#x27;].includes(railNode);
+    find(&#x27;#rc-rail-display&#x27;).hidden = !railNode;
     all(&#x27;[data-rail-display]&#x27;).forEach(section =&gt; { section.hidden = section.dataset.railDisplay !== railNode; });
   }
   function updateRetentionImage(file) {
@@ -2883,12 +2887,13 @@ html&gt;body{padding:0}&lt;/style&gt;
     const data = {};
     for (const input of recordInputs()) {
       if (rail &amp;&amp; (input.name === &#x27;dimension&#x27; || input.closest(&#x27;#rc-air-display&#x27;))) continue;
+      if (!rail &amp;&amp; input.closest(&#x27;#rc-rail-display&#x27;)) continue;
       const display = input.closest(&#x27;[data-rail-display]&#x27;);
       if (display &amp;&amp; (!rail || display.dataset.railDisplay !== node)) continue;
       if (input.type === &#x27;checkbox&#x27; || input.type === &#x27;radio&#x27;) {
         data[input.name] ??= [];
         if (input.checked) data[input.name].push(input.value);
-      } else data[input.name] = input.value;
+      } else data[input.name] = input.name === &#x27;activityRules&#x27; ? input.value.trim() : input.value;
     }
     return {
       id: read(&#x27;id&#x27;), name: String(read(&#x27;name&#x27;)).trim(), business,
@@ -2905,7 +2910,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       const value = record.data[input.name];
       if (Array.isArray(value)) input.checked = value.includes(input.value);
       else if (typeof value === &#x27;string&#x27;) input.value = value;
-      else if (input.closest(&#x27;[data-rail-display]&#x27;)) input.value = &#x27;&#x27;;
+      else if (input.closest(&#x27;#rc-rail-display&#x27;)) input.value = &#x27;&#x27;;
     }
     modules = structuredClone(record.modules);
     modules.rail = modules.rail.map(model =&gt; ({ ...structuredClone(railDefaults), ...model }));

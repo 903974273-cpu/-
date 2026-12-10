@@ -183,6 +183,10 @@
       <section class="box" id="rc-rail-display" aria-labelledby="rc-rail-display-title" hidden>
         <header class="box-heading"><h2 id="rc-rail-display-title">外显配置</h2></header>
         <div class="box-body">
+          <div class="row"><label for="rc-activity-rules">活动规则：</label><div>
+            <textarea class="control wide" id="rc-activity-rules" name="activityRules" rows="3" placeholder="请输入活动规则" aria-describedby="rc-activity-rules-tip"></textarea>
+            <p class="tip" id="rc-activity-rules-tip">选填，配置后随补贴查询及提现资格查询结果返回。</p>
+          </div></div>
           <div data-rail-display="B1" hidden>
             <div class="row"><label for="rc-b1-label">B1 优惠标签文案：</label><div>
               <input class="control medium" id="rc-b1-label" name="b1Label" placeholder="请输入优惠标签文案">
@@ -843,7 +847,7 @@
     find('#rc-copy-row').hidden = !styles.includes('文案样式');
     find('#rc-image-row').hidden = !styles.includes('图片样式');
     const railNode = kind() === 'rail' ? read('railNode') : '';
-    find('#rc-rail-display').hidden = !['B1', 'B3'].includes(railNode);
+    find('#rc-rail-display').hidden = !railNode;
     all('[data-rail-display]').forEach(section => { section.hidden = section.dataset.railDisplay !== railNode; });
   }
   function updateRetentionImage(file) {
@@ -1038,12 +1042,13 @@
     const data = {};
     for (const input of recordInputs()) {
       if (rail && (input.name === 'dimension' || input.closest('#rc-air-display'))) continue;
+      if (!rail && input.closest('#rc-rail-display')) continue;
       const display = input.closest('[data-rail-display]');
       if (display && (!rail || display.dataset.railDisplay !== node)) continue;
       if (input.type === 'checkbox' || input.type === 'radio') {
         data[input.name] ??= [];
         if (input.checked) data[input.name].push(input.value);
-      } else data[input.name] = input.value;
+      } else data[input.name] = input.name === 'activityRules' ? input.value.trim() : input.value;
     }
     return {
       id: read('id'), name: String(read('name')).trim(), business,
@@ -1060,7 +1065,7 @@
       const value = record.data[input.name];
       if (Array.isArray(value)) input.checked = value.includes(input.value);
       else if (typeof value === 'string') input.value = value;
-      else if (input.closest('[data-rail-display]')) input.value = '';
+      else if (input.closest('#rc-rail-display')) input.value = '';
     }
     modules = structuredClone(record.modules);
     modules.rail = modules.rail.map(model => ({ ...structuredClone(railDefaults), ...model }));
