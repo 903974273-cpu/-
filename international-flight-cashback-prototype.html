@@ -30,14 +30,14 @@ row('*会员等级限制',sel(['不限','银卡','金卡','白金卡','黑卡'],
 row('实名认证限制',choices('real','不限制|实名限制|三要素限制'),'实名限制：姓名、身份证号；三要素限制：姓名、身份证号、手机号，使用三要素认证需提前报备成本支出。')+
 row('是否限制黄牛',choices('risk','限制|不限制'),'限制黄牛后，风控用户不可参与活动。')+
 row('*用户挑战时间',choices('period','动态|固定')+'<div id="dynamic"><div class="days"><input id="days" type="number" min="1" value="30" required><span>天</span></div></div><div hidden id="fixed">'+date+'</div>','<span id="timeTip"></span>')+
-row('*允许循环参与',choices('loop','是|否'),'<span id="loopTip"></span>','cycle');
+row('*允许循环参与',choices('loop','允许循环参与|不允许循环参与'),'<span id="loopTip"></span>','cycle');
 const order=row('*订单统计方式',choices('stat','同程统计订单|航司统计订单'),'同程统计订单指的是航司不提供接口，只统计同程订单；航司统计订单，则调用官网接口获取成功单数。')+
 row('*订单统计维度',choices('dim','订单维度|航段维度|累计金额'),'订单维度：完成一个订单记为1次成功单；航段维度：完成订单按订单内航段数记成功单数；累计金额：完成订单按订单票面价金额累计。')+
 row('*机票订单完成节点',choices('node','支付节点|起飞节点',1,[0]),'支付节点：收到订单支付消息后，算作成功单；起飞节点：收到客票消息并核验通过后，算作成功单。')+
 row('国际机票限制条件',choices('limits','票面价|航司|出发城市|目的城市|城市|出发机场|目的机场|机场|舱位代码|航线限制|首单乘机人限制',[10]).replace('<label class="rad"><input type="checkbox" name="limits" value="首单乘机人限制"','<label class="rad" id="person"><input type="checkbox" id="firstPassenger" name="limits" value="首单乘机人限制"'),'原有限制条件仅适用于单程订单。<div id="passTip"></div>');
 const show=row('*活动页头图',upload('banner'))+row('*活动背景色','<input type="color" value="#ffffff">')+row('活动简介图',upload('intro'))+row('*活动规则',editor)+row('*Q&A说明内容',editor)+row('航司/机场报名协议名称',inp('请输入'))+row('航司/机场报名协议文件','<label class="plain" style="padding:5px 12px;border:1px solid #b3d8ff;border-radius:3px"><input hidden type="file" onchange="this.nextSibling.textContent=this.files[0]?.name||\'上传文件\'"><span>☁ 上传文件</span></label>');
 const cash=row('提现开始时间','<div class="opts" style="gap:9px">全部航段完成，最后一段实际落地后第 <input type="number" min="1" step="1" placeholder="选填" id="unlock" aria-label="落地后第几个自然日" style="width:78px"> 个自然日开放提现</div>','选填，仅对本档返现金奖励生效。','withdraw')+
-row('提现上限时间','<div class="opts" style="gap:9px">自可提现之日起 <input type="number" min="1" step="1" placeholder="选填" id="limit" aria-label="自助提现天数" style="width:78px"> 个自然日内，含可提现当日</div>','选填，超期后可联系人工客服领取。<div id="example" aria-live="polite" style="color:#606266"></div>','deadline');
+row('提现结束时间','<div class="opts" style="gap:9px">自可提现之日起 <input type="number" min="1" step="1" placeholder="选填" id="limit" aria-label="自助提现天数" style="width:78px"> 个自然日内，含可提现当日</div>','选填，超期后可联系人工客服领取。<div id="example" aria-live="polite" style="color:#606266"></div>','deadline');
 function dates(){
 const a=$('unlock'),b=$('limit'),e=$('example'),fmt=n=>new Date(Date.UTC(2026,11,23+n)).toISOString().slice(0,10).replaceAll('-','.');
 if(!a.value||!b.value){e.textContent='';return}if(!a.validity.valid||!b.validity.valid||!Number.isFinite(Date.UTC(2026,11,23+a.valueAsNumber+b.valueAsNumber))){e.textContent='请填写有效的正整数天数。';e.style.color='#f56c6c';return}
@@ -50,7 +50,7 @@ let dyn=val('period')==='动态',all=$('memberSelect').value==='不限';
 $('dynamic').hidden=!dyn;$('fixed').hidden=dyn;
 $('memberTip').textContent=all?'国际机票新老会员均可参与。':'报名时仅允许'+$('memberSelect').value+'参与。';
 $('timeTip').textContent=dyn?'首单支付成功后开启挑战，起飞核验通过后累计成功单数。':'按指定的起止日期计算挑战时间。';
-$('loopTip').textContent=val('loop')==='否'?'同一账号在该活动中仅可参与一轮。':'本轮'+(dyn&&$('days').value?' '+$('days').value+' 天':'')+'挑战到期后，下一笔符合条件的订单支付成功时开启新一轮。提前达标不提前开新轮，历史订单仍可返现、提现。';
+$('loopTip').textContent=val('loop')==='不允许循环参与'?'同一账号在该活动中仅可参与一轮。':'本轮'+(dyn&&$('days').value?' '+$('days').value+' 天':'')+'挑战到期后，下一笔符合条件的订单支付成功时开启新一轮。提前达标不提前开新轮，历史订单仍可返现、提现。';
 $('passTip').textContent=!$('firstPassenger').checked?'后续订单无需包含首单乘机人。':'首单乘机人限制适用于单程及往返。每轮后续订单须包含本轮首单的任一乘机人。';
 }
 document.querySelector('main').oninput=refresh;refresh();
