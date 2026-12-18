@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><title>贾维斯二期 · 活动效果分析 · 模拟数据</title>
+<style>body{margin:0;background:#f2f5fa;color:#192c49;font:14px/1.65 system-ui}header{background:#14253f;color:white;padding:14px 3%;font-size:16px}main{display:grid;grid-template-columns:240px 1fr;gap:16px;margin:22px auto;max-width:1400px;padding:0 2%}article,aside,section,button{background:white;border:1px solid #dce4ef;border-radius:10px;padding:16px}button{width:100%;margin:6px 0;color:inherit;text-align:left;font:inherit;cursor:pointer}button[aria-pressed=true],p{background:#edf3ff;border-color:#4676de}p{padding:12px;border-radius:6px}small,footer{color:#586b84;font-size:13px}h2,h3{margin:5px 0 8px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.stats{grid-template-columns:repeat(4,1fr);margin-top:16px}strong{display:block;font-size:23px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e2e8f0;text-align:left;padding:7px}footer{padding-top:12px}a{color:#215abb}@media(max-width:920px){main,.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}</style>
+<header>出行营销平台　 /　 贾维斯二期　 ·　 活动效果分析 · 模拟数据</header><main><aside><h3>活动列表</h3><small>点击活动查看核验结果</small><div id="list"></div></aside><article id="report"></article></main>
+<script>
+const data=[['立减','国内机票冬季立减','DEMO-001','国内机票','汇总数据示例'],['满赠','中转住宿权益满赠','DEMO-002','机票','灰度发布'],['领取','周末休闲通用券','DEMO-003','通用活动','已发布']]
+const list=document.querySelector('#list'),report=document.querySelector('#report')
+function show(i){
+const [tool,name,id,note,state]=data[i]
+list.innerHTML=data.map(([t,n],j)=>'<button aria-pressed="'+(j===i)+'" onclick="show('+j+')"><b>'+t+'</b><br>'+n+'<br><small>效果分析 →</small></button>').join('')
+let card=i===0?[['报表活动航段量','120'],['报表 GMV（元）','48,000'],['报表成本（元）','60,000'],['报表投入产出比','0.80']]:i===1?[['参与订单','—'],['全部发放','—'],['部分发放','—'],['有效成交','—']]:[['成功领取','—'],['当前已核销','—'],['到期核销率','—'],['关联有效单','—']]
+report.innerHTML='<small>贾维斯 AI 助手　 /　 '+tool+'　 ·　 '+state+'</small><h2>'+name+'</h2><small>'+id+'<br>'+note+'<br>核验窗口　2026/04/01 至 04/07（含首尾）</small><div class="grid stats">'+card.map(([k,v])=>'<section><small>'+k+'</small><strong>'+v+'</strong></section>').join('')+'</div>'+
+(i===0?'<p><b>复算结果　</b>48,000 ÷ 60,000 ≈ 0.8000，与报表显示的 0.80 一致。成本比报表 GMV 高 12,000 元。需核对成本范围、金额单位及退款口径，不能直接判断亏损。</p><div class="grid"><section><h3>页面命中</h3><table><tr><th>页面</th><th>PV</th><th>累计日 UV</th></tr><tr><td>B15</td><td>1,300</td><td>600</td></tr><tr><td>B2</td><td>2,400</td><td>510</td></tr><tr><td>订单详情</td><td>0</td><td>0</td></tr></table><small>按日 UV 加总，不跨日去重。各页独立，不计算漏斗转化。</small></section><section><h3>尚未核实</h3>120 为航段数，无法换算成去重订单数。报表成本不能直接作为净立减。<br><br>缺参与、支付、退单、优惠冲回与全量订单明细，无法复算支付率、有效 GMV、单均实减及同期份额。</section></div>':
+'<p>当前示例仅展示活动配置，“—”表示未取得数据，不代表 0。</p><section><h3>下一步取数</h3>'+(i===1?'需先按活动编号核实该灰度活动在窗口内是否有命中和参与，再按参与流水核对权益发放、使用及回收。住宿权益不能默认按现金到账计算。':'不能用其他活动的券规则数据代入。需按活动号查发放和使用，再取主动领取、有效期、核销与撤销明细。券面额不能直接作为实际消耗。')+'</section>')+
+'<footer>公开演示版 · 活动及数据均为虚构示例。</footer>'}
+show(0)
+</script></html>
