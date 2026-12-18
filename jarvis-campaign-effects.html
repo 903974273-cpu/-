@@ -1,16 +1,302 @@
-<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><title>贾维斯二期 · 活动效果分析 · 模拟数据</title>
-<style>body{margin:0;background:#f2f5fa;color:#192c49;font:14px/1.65 system-ui}header{background:#14253f;color:white;padding:14px 3%;font-size:16px}main{display:grid;grid-template-columns:240px 1fr;gap:16px;margin:22px auto;max-width:1400px;padding:0 2%}article,aside,section,button{background:white;border:1px solid #dce4ef;border-radius:10px;padding:16px}button{width:100%;margin:6px 0;color:inherit;text-align:left;font:inherit;cursor:pointer}button[aria-pressed=true],p{background:#edf3ff;border-color:#4676de}p{padding:12px;border-radius:6px}small,footer{color:#586b84;font-size:13px}h2,h3{margin:5px 0 8px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.stats{grid-template-columns:repeat(4,1fr);margin-top:16px}strong{display:block;font-size:23px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e2e8f0;text-align:left;padding:7px}footer{padding-top:12px}a{color:#215abb}@media(max-width:920px){main,.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}</style>
-<header>出行营销平台　 /　 贾维斯二期　 ·　 活动效果分析 · 模拟数据</header><main><aside><h3>活动列表</h3><small>点击活动查看核验结果</small><div id="list"></div></aside><article id="report"></article></main>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>贾维斯二期 · 活动效果分析 V1.3</title></head><body><style>body{margin:0;font-family:"PingFang SC";color:#233449}</style>
+<div id="jarvis-single" lang="zh-CN">
+  <header class="js-top"><strong><span aria-hidden="true">营</span> 出行营销平台</strong><small>活动管理 / 活动列表</small></header>
+  <div class="js-work">
+    <aside class="js-list" aria-label="活动列表">
+      <h2>活动列表</h2>
+      <div id="js-activities"></div>
+    </aside>
+    <main id="js-report" class="js-report" aria-label="贾维斯单活动效果分析">
+      <header class="js-assistant">
+        <div><span class="js-icon" aria-hidden="true"><i></i><i></i></span><div><strong>贾维斯 AI 助手</strong><small>单活动效果分析 · 模拟数据</small></div></div>
+        <label style="font-size:12px;margin-left:auto;margin-right:12px">演示范围　<select id="coverage" style="padding:4px;border-radius:5px"><option>已对账后的完整结果</option><option selected>仅营销与弥勒汇总</option></select></label><button type="button" id="js-close" aria-label="关闭效果分析">×</button>
+      </header>
+      <div id="js-result" class="js-result" aria-live="polite"></div>
+    </main>
+  </div>
+</div>
+<style>
+#jarvis-single{
+  color-scheme:light dark;
+  --s:light-dark(#fff,#1e293b);--b:light-dark(#f3f6fb,#141d2b);
+  --t:light-dark(#f7f9fd,#24324a);--ink:light-dark(#192742,#e9f0ff);
+  --muted:light-dark(#536580,#afbed2);--line:light-dark(#dfe6f2,#3c4c66);
+  --blue:light-dark(#234fc9,#a9beff);--bar:light-dark(#4a6ee5,#8fa9ff);
+  --quiet:light-dark(#b8c6e2,#667c9e);--wash:light-dark(#edf2ff,#293c62);
+  --nav:light-dark(#14243d,#101c31);--nav-text:#f4f7ff;
+  box-sizing:border-box;overflow:hidden;border:1px solid var(--line);border-radius:12px;
+  container-type:inline-size;background:var(--b);color:var(--ink);
+  font:13px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+#jarvis-single *,#jarvis-single *::before,#jarvis-single *::after{box-sizing:border-box}
+#jarvis-single [hidden]{display:none!important}
+#jarvis-single :is(h1,h2,h3,p,dl,dd){margin:0;color:inherit}
+#jarvis-single button{font:inherit;cursor:pointer}
+#jarvis-single button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#jarvis-single .js-top{display:flex;align-items:center;gap:18px;padding:9px 16px;background:var(--nav);color:var(--nav-text)}
+#jarvis-single .js-top strong{display:flex;align-items:center;gap:7px}
+#jarvis-single .js-top strong span{display:grid;place-items:center;width:23px;height:23px;background:#345ee4;border-radius:5px;font-size:11px}
+#jarvis-single .js-top small{color:#c8d5ed;font-size:11px}
+#jarvis-single .js-work{display:grid;grid-template-columns:minmax(0,1fr)}
+#jarvis-single[data-open="true"] .js-work{grid-template-columns:minmax(158px,20%) minmax(0,1fr)}
+#jarvis-single .js-list{min-width:0;padding:13px 11px 15px}
+#jarvis-single .js-list h2{font-size:14px;margin:0 0 10px 2px}
+#jarvis-single #js-activities{display:grid;gap:7px}
+#jarvis-single .js-item{min-width:0;padding:8px;border-radius:7px;background:var(--s);border:1px solid var(--line)}
+#jarvis-single .js-item[data-active="true"]{border-color:var(--bar);background:var(--wash)}
+#jarvis-single .js-item strong{display:block;font-size:12px}
+#jarvis-single .js-item small{display:block;color:var(--muted);font-size:11px}
+#jarvis-single .js-item button{color:var(--blue);background:none;border:0;padding:3px 0;margin-top:1px;font-size:11px;font-weight:650}
+#jarvis-single .js-item button:hover{text-decoration:underline}
+#jarvis-single .js-report{min-width:0;background:var(--s);border-left:1px solid var(--line)}
+#jarvis-single .js-assistant{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 14px;border-bottom:1px solid var(--line)}
+#jarvis-single .js-assistant>div{display:flex;align-items:center;gap:8px}
+#jarvis-single .js-icon{display:flex;align-items:center;justify-content:center;gap:3px;width:27px;height:27px;background:var(--nav);border-radius:8px}
+#jarvis-single .js-icon i{height:6px;width:3px;border-radius:2px;background:#b2c9ff}
+#jarvis-single .js-assistant strong,#jarvis-single .js-assistant small{display:block;line-height:1.2}
+#jarvis-single .js-assistant small{font-size:10px;color:var(--muted);margin-top:3px}
+#jarvis-single #js-close{background:var(--s);color:var(--muted);border:1px solid var(--line);border-radius:5px;width:27px;height:27px;font-size:17px;line-height:1}
+#jarvis-single .js-result{display:grid;gap:8px;padding:10px 14px 12px;font-variant-numeric:tabular-nums}
+#jarvis-single .js-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#jarvis-single h1{font-size:19px;line-height:1.25}
+#jarvis-single .js-tag{color:var(--blue);background:var(--wash);padding:2px 6px;border-radius:4px;font-size:10px;white-space:nowrap}
+#jarvis-single .js-meta{font-size:11px;color:var(--muted);margin-top:4px}
+#jarvis-single .js-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#jarvis-single .js-kpi{padding:6px 8px;background:var(--t);border:1px solid var(--line);border-radius:6px;min-width:0}
+#jarvis-single .js-kpi:first-child{background:var(--wash)}
+#jarvis-single .js-kpi small{color:var(--muted);font-size:11px;line-height:1.25;display:block}
+#jarvis-single .js-kpi strong{display:block;font-size:18px;font-weight:700;line-height:1.25;margin:2px 0;overflow-wrap:anywhere}
+#jarvis-single .js-insight{background:var(--wash);border-left:3px solid var(--bar);border-radius:0 5px 5px 0;padding:6px 8px;font-size:11px}
+#jarvis-single .js-insight b{margin-right:7px;color:var(--blue)}
+#jarvis-single .js-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:7px}
+#jarvis-single .js-panel{min-width:0;border:1px solid var(--line);border-radius:7px;padding:7px 8px}
+#jarvis-single h3{font-size:12px}
+#jarvis-single .js-note{display:block;color:var(--muted);font-size:10.5px;line-height:1.35}
+#jarvis-single .js-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+#jarvis-single .js-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:7px 0 5px}
+#jarvis-single .js-step{min-width:0;border-top:2px solid var(--bar);background:var(--t);padding:3px 4px 4px}
+#jarvis-single .js-step span{display:block;font-size:10px;color:var(--muted)}
+#jarvis-single .js-step strong{font-size:13px}
+#jarvis-single .js-market{display:grid;gap:4px}
+#jarvis-single .js-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:2px}
+#jarvis-single .js-day{min-width:0;display:grid;justify-items:center;gap:2px;color:var(--muted);font-size:10px}
+#jarvis-single .js-bar-pair{width:100%;height:29px;display:flex;gap:4px;justify-content:center;align-items:flex-end;border-bottom:1px solid var(--line)}
+#jarvis-single .js-bar-pair i{width:25%;max-width:18px;background:var(--quiet);border-radius:2px 2px 0 0}
+#jarvis-single .js-bar-pair i+i{background:var(--bar)}
+#jarvis-single .js-compare{font-size:11px;line-height:1.35}
+#jarvis-single .js-compare strong{color:var(--blue)}
+#jarvis-single .js-legend{display:flex;gap:4px 8px;flex-wrap:wrap}
+#jarvis-single .js-legend span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:3px;background:var(--quiet)}
+#jarvis-single .js-legend span+span::before{background:var(--bar)}
+#jarvis-single table{width:100%;border-collapse:collapse;margin-top:4px;font-size:11px}
+#jarvis-single table :is(th,td){padding:3px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+#jarvis-single table :is(th,td):first-child{text-align:left}
+#jarvis-single table thead{background:var(--t);color:var(--muted)}
+#jarvis-single table tbody tr:last-child>*{border-bottom:0}
+#jarvis-single table tbody tr[data-highlight="true"]>*{background:var(--wash)}
+#jarvis-single table td span{color:var(--muted)}
+#jarvis-single .js-dim-grid{display:grid;gap:7px}
+#jarvis-single .js-dim-grid[data-paired="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#jarvis-single .js-dim h4{font-size:11px;margin:0 0 2px}
+@container(max-width:700px){
+  #jarvis-single[data-open="true"] .js-work{grid-template-columns:minmax(0,1fr)}
+  #jarvis-single .js-list{padding:7px 10px}
+  #jarvis-single .js-list h2{margin-bottom:5px}
+  #jarvis-single #js-activities{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #jarvis-single .js-item{padding:5px}
+  #jarvis-single .js-report{border-left:0;border-top:1px solid var(--line)}
+  #jarvis-single .js-result{padding:8px 10px 10px}
+}
+@container(max-width:490px){
+  #jarvis-single .js-grid,#jarvis-single .js-dim-grid[data-paired="true"]{grid-template-columns:minmax(0,1fr)}
+  #jarvis-single .js-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #jarvis-single .js-kpi strong{font-size:16px}
+}
+@media(pointer:coarse){#jarvis-single button{min-height:44px}#jarvis-single #js-close{min-width:44px}}
+</style>
 <script>
-const data=[['立减','国内机票冬季立减','DEMO-001','国内机票','汇总数据示例'],['满赠','中转住宿权益满赠','DEMO-002','机票','灰度发布'],['领取','周末休闲通用券','DEMO-003','通用活动','已发布']]
-const list=document.querySelector('#list'),report=document.querySelector('#report')
-function show(i){
-const [tool,name,id,note,state]=data[i]
-list.innerHTML=data.map(([t,n],j)=>'<button aria-pressed="'+(j===i)+'" onclick="show('+j+')"><b>'+t+'</b><br>'+n+'<br><small>效果分析 →</small></button>').join('')
-let card=i===0?[['报表活动航段量','120'],['报表 GMV（元）','48,000'],['报表成本（元）','60,000'],['报表投入产出比','0.80']]:i===1?[['参与订单','—'],['全部发放','—'],['部分发放','—'],['有效成交','—']]:[['成功领取','—'],['当前已核销','—'],['到期核销率','—'],['关联有效单','—']]
-report.innerHTML='<small>贾维斯 AI 助手　 /　 '+tool+'　 ·　 '+state+'</small><h2>'+name+'</h2><small>'+id+'<br>'+note+'<br>核验窗口　2026/04/01 至 04/07（含首尾）</small><div class="grid stats">'+card.map(([k,v])=>'<section><small>'+k+'</small><strong>'+v+'</strong></section>').join('')+'</div>'+
-(i===0?'<p><b>复算结果　</b>48,000 ÷ 60,000 ≈ 0.8000，与报表显示的 0.80 一致。成本比报表 GMV 高 12,000 元。需核对成本范围、金额单位及退款口径，不能直接判断亏损。</p><div class="grid"><section><h3>页面命中</h3><table><tr><th>页面</th><th>PV</th><th>累计日 UV</th></tr><tr><td>B15</td><td>1,300</td><td>600</td></tr><tr><td>B2</td><td>2,400</td><td>510</td></tr><tr><td>订单详情</td><td>0</td><td>0</td></tr></table><small>按日 UV 加总，不跨日去重。各页独立，不计算漏斗转化。</small></section><section><h3>尚未核实</h3>120 为航段数，无法换算成去重订单数。报表成本不能直接作为净立减。<br><br>缺参与、支付、退单、优惠冲回与全量订单明细，无法复算支付率、有效 GMV、单均实减及同期份额。</section></div>':
-'<p>当前示例仅展示活动配置，“—”表示未取得数据，不代表 0。</p><section><h3>下一步取数</h3>'+(i===1?'需先按活动编号核实该灰度活动在窗口内是否有命中和参与，再按参与流水核对权益发放、使用及回收。住宿权益不能默认按现金到账计算。':'不能用其他活动的券规则数据代入。需按活动号查发放和使用，再取主动领取、有效期、核销与撤销明细。券面额不能直接作为实际消耗。')+'</section>')+
-'<footer>公开演示版 · 活动及数据均为虚构示例。</footer>'}
-show(0)
-</script></html>
+(() => {
+  const root = document.getElementById("jarvis-single");
+  const get = id => root.querySelector("#js-" + id);
+  const number = new Intl.NumberFormat("zh-CN");
+  const currency = new Intl.NumberFormat("zh-CN", {style:"currency",currency:"CNY",maximumFractionDigits:0});
+  const n = x => number.format(x);
+  const money = x => currency.format(x);
+  const pct = (a,b) => b ? (100*a/b).toFixed(1)+"%" : "—";
+  const sum = values => values.reduce((acc,v) => acc+v,0);
+
+  const fixtures = [
+    {
+      id:"IF-261208-018",name:"国际机票行程后返现",tool:"满赠",scope:"广州／上海出境适用航线",
+      orders:300,gmv:480000,amount:12000,amountName:"净到账金额",budget:50000,
+      before:[340,350,365,355,390],during:[355,380,395,420,450],marketGmv:3200000,
+      traffic:{title:"满赠命中与履约",summary:"12/12 · B2 命中 2,100 PV · 当日 1,350 UV",
+        steps:[["参与订单",360],["支付成功",330],["有效成交",300],["确认到账",240]],
+        note:"达标 280 单 · 全部发放 270 单（96.4%）· 部分发放 6 单 · 待发 4 单"},
+      insight:"活动订单占适用航线同期大盘 15.0%。广州出发占活动成交的 60.0%，净到账金额占 50.0%。",
+      dims:[
+        {title:"航司",rows:[["南航 CZ",180,6750],["东航 MU",120,5250]]},
+        {title:"首个出发机场",rows:[["广州白云 CAN",180,6000],["上海浦东 PVG",120,6000]]}
+      ]
+    },
+    {
+      id:"TR-261208-026",name:"火车票辅营立减",tool:"立减",scope:"同范围火车票辅营商品",
+      orders:1920,gmv:76800,amount:19200,amountName:"有效单净立减",budget:25000,
+      before:[2550,2580,2670,2640,2760],during:[2645,2595,2710,2730,2920],marketGmv:544000,
+      traffic:{title:"立减命中与成交",summary:"12/12 · B15 3,800 PV / 2,750 UV · B2 2,200 PV / 1,750 UV",
+        steps:[["参与订单",2700],["支付成功",2050],["有效成交",1920],["支付后失效",130]],
+        note:"支付率 75.9%（2,050 / 2,700）· 子单已对账 · 实减已扣冲回"},
+      insight:"1,920 单有效成交，占同期同范围辅营订单的 14.1%。参与立减的订单中，75.9% 完成支付。",
+      dims:[{title:"辅营商品",rows:[["出行保障",1060,10600],["会员权益",620,6200],["其他辅营",240,2400]]}]
+    },
+    {
+      id:"DF-261208-011",name:"国内机票新客领券",tool:"领取工具",scope:"同口径国内机票新客适用品类",
+      orders:1000,gmv:620000,amount:8000,amountName:"有效单核销金额",budget:32000,
+      before:[1590,1580,1620,1650,1560],during:[1660,1690,1710,1735,1805],marketGmv:5332000,
+      traffic:{title:"领取与核销",summary:"已到期 2,100 份 · 其中已核销 840 份（40.0%）",
+        steps:[["成功领取",3000],["已到期未用",1260],["当前已核销",1050],["有效成交",1000]],
+        note:"核销已扣撤销，按份统计 · 有效成交按投放期关联订单去重"},
+      insight:"3,000 份成功领取，已到期批次核销率 40.0%。核销关联有效订单占同期适用品类新客订单的 11.6%。",
+      dims:[], batches:[["12/08",800,800,360,360],["12/09",700,700,280,280],["12/10",600,600,200,200],["12/11",500,0,0,130],["12/12",400,0,0,80]]
+    }
+  ];
+
+  const initial = fixtures[0].id;
+  let selected = initial;
+  const share = (value,total) => n(value)+' <span>· '+pct(value,total)+'</span>';
+  const kpi = (label,value,note) => '<div class="js-kpi"><small>'+label+'</small><strong>'+value+'</strong><small>'+note+'</small></div>';
+  const dimensionTable = (d,item) => '<section class="js-dim"><h4>'+d.title+'</h4><table aria-label="'+d.title+'明细"><thead><tr><th scope="col">'+d.title+'</th><th scope="col">订单／占比</th><th scope="col">金额／占比</th></tr></thead><tbody>'+
+    d.rows.map(([name,orders,spend]) => '<tr><th scope="row">'+name+'</th><td>'+share(orders,item.orders)+'</td><td>'+money(spend)+' <span>· '+pct(spend,item.amount)+'</span></td></tr>').join("")+
+    '</tbody></table></section>';
+
+  function market(item) {
+    const before = sum(item.before);
+    const during = sum(item.during);
+    const max = Math.max(...item.before,...item.during);
+    const bars = item.during.map((value,index) =>
+      '<div class="js-day" aria-label="12月'+(index+1)+'日 '+n(item.before[index])+' 单，12月'+(index+8)+'日 '+n(value)+' 单">'+
+      '<span class="js-bar-pair" aria-hidden="true"><i style="height:'+100*item.before[index]/max+'%"></i><i style="height:'+100*value/max+'%"></i></span>'+
+      '<span>12/'+String(index+8).padStart(2,"0")+'</span></div>').join("");
+    const change = during-before;
+    return '<section class="js-panel js-market"><div class="js-head"><h3>同期大盘对比</h3><span class="js-note">'+item.scope+'</span></div>'+
+      '<div class="js-compare">大盘有效订单 '+n(before)+' → <strong>'+n(during)+'</strong> 单 <span class="js-note" style="display:inline">· 较前窗同星期 '+(change>=0?"+":"")+pct(change,before)+'</span></div>'+
+      '<div class="js-bars" role="group" aria-label="大盘每日有效订单，前窗同星期与投放期">'+bars+'</div>'+
+      '<div class="js-legend js-note"><span>12/01–05 对照期</span><span>12/08–12 配置期</span></div>'+
+      '<div class="js-note">大盘同期 GMV '+money(item.marketGmv)+' · 含活动订单 · 大盘变化仅作同期参考</div></section>';
+  }
+
+  const coverage=document.querySelector('#coverage');
+  coverage.onchange=()=>{if(!document.getElementById('air').parentElement.matches('[data-active=true]')){render();document.querySelector('#back').click()}else document.querySelector('#back').click()};
+  function report(item) {
+    if(coverage.selectedIndex){
+      const coupon=!!item.batches, gift=item.tool==='满赠';
+      const metrics=coupon?[['发放份数','3,000','按活动及券规则'],['使用份数','1,050','报表统计期内'],['报表使用率','35.0%','使用份数 ÷ 发放份数'],['到期核销率','—','缺少同批次实例状态']]:[['参与订单',n(gift?360:2700),'按参与订单号去重'],['支付成功','—','待接交易结果'],['有效 GMV','—','待接成交与退款'],gift?['全部发放成功','270 单','参与记录状态 2']:['净立减','—','待核实减及冲回']];
+      return '<h1>'+item.name+'　<span class="js-tag">有限数据示例</span></h1><div class="js-meta">'+item.id+'　配置期 12/08–12/12　截至 12/17</div><div class="js-metrics">'+metrics.map(x=>kpi(...x)).join('')+'</div><p class="js-insight"><b>贾维斯解读</b>'+(coupon?'报表使用率按期间发放和使用统计，无法判断同一批券到期后的核销表现。':gift?'可确认发放结果。缺少现金履约回执，无法确认到账金额。':'可查看参与订单，暂不能判断实际支付和退款后的净立减。')+'</p><div class="js-grid"><section class="js-panel"><h3>'+(coupon?'券规则汇总':item.traffic.title)+'</h3><p>'+(coupon?'仅有发放与使用汇总，暂不按领取日期分组。':item.traffic.summary)+'</p>'+(gift?'部分发放 6 单，单独统计。':coupon?'尚未确认发放与主动领取一一对应。':'当日 UV 按页面分别计算。')+'</section><section class="js-panel"><h3>同期大盘对比</h3><p>缺少同范围全量有效订单及净 GMV。</p>暂不计算份额，缺失值不计为零。</section></div>';
+    }
+
+    const totals = [
+      ["活动有效订单",n(item.orders)+" 单","配置期下单，扣除取消／全退"],
+      ["活动有效 GMV",money(item.gmv),"同期大盘占比 "+pct(item.gmv,item.marketGmv)],
+      [item.amountName,money(item.amount),"配置预算 "+money(item.budget)],
+      ["活动订单占大盘",pct(item.orders,sum(item.during)),n(item.orders)+" / "+n(sum(item.during))+" 单"]
+    ];
+    return '<div><div class="js-title"><h1>'+item.name+'</h1><span class="js-tag">'+item.tool+'</span><span class="js-tag">示例数据</span></div>'+
+      '<div class="js-meta">'+item.id+' · 配置期 12/08–12/12 · 结果观察截至 12/17</div></div>'+
+      '<div class="js-metrics">'+totals.map(args=>kpi(...args)).join("")+'</div>'+
+      '<p class="js-insight"><b>贾维斯解读</b>'+item.insight+'</p>'+
+      '<div class="js-grid"><section class="js-panel"><h3>'+item.traffic.title+'</h3><span class="js-note">'+item.traffic.summary+'</span>'+
+      '<div class="js-flow">'+item.traffic.steps.map(([label,value])=>'<div class="js-step"><span>'+label+'</span><strong>'+n(value)+'</strong></div>').join("")+
+      '</div><span class="js-note">'+item.traffic.note+'</span></section>'+market(item)+'</div>'+
+      (item.batches ? '<section class="js-panel js-dim"><div class="js-head"><h3>按领取日期看核销</h3><span class="js-note">单位为份 · 到期核销率仅统计已到期批次</span></div><table><thead><tr><th>领取日期</th><th>成功领取</th><th>当前已核销</th><th>已到期</th><th>到期批次已核销</th><th>到期核销率</th></tr></thead><tbody>'+item.batches.map(([date,total,mature,used,all])=>'<tr><th>'+date+'</th><td>'+total+'</td><td>'+all+'</td><td>'+mature+'</td><td>'+used+'</td><td>'+(mature?pct(used,mature):'尚未到期')+'</td></tr>').join('')+'</tbody></table></section>' :
+      '<section class="js-panel"><div class="js-head"><h3>活动内维度明细</h3><span class="js-note">占比以本活动合计为分母 · '+item.amountName+'</span></div>'+
+      '<div class="js-dim-grid" data-paired="'+(item.dims.length>1)+'">'+item.dims.map(d=>dimensionTable(d,item)).join("")+'</div></section>');
+  }
+
+  function render() {
+    const item = fixtures.find(f => f.id===selected);
+    root.dataset.open = String(Boolean(item));
+    get("report").hidden = !item;
+    get("result").innerHTML = item ? report(item) : "";
+    root.querySelectorAll("[data-campaign]").forEach(button => {
+      const active = button.dataset.campaign===selected;
+      button.setAttribute("aria-expanded",String(active));
+      button.parentElement.dataset.active = String(active);
+    });
+  }
+
+  function restore(state) {
+    const value = state?.privateContent;
+    selected = value?.version===3 && (value.id===null || fixtures.some(f=>f.id===value.id)) ? value.id : initial;
+    render();
+  }
+
+  function save() {
+    window.openai?.setWidgetState?.({
+      modelContent:selected ? {campaign:fixtures.find(f=>f.id===selected).name, data:"示例"} : null,
+      privateContent:{version:3,id:selected}
+    })?.catch(()=>{});
+  }
+
+  get("activities").innerHTML = fixtures.map(item =>
+    '<div class="js-item"><strong>'+item.name+'</strong><small>'+item.tool+' · '+item.id+'</small>'+
+    '<button type="button" data-campaign="'+item.id+'" aria-controls="js-report" aria-label="'+item.name+'的效果分析">效果分析 →</button></div>').join("");
+
+  root.addEventListener("click",event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.campaign) {
+      selected = button.dataset.campaign;
+      render();
+    } else if (button===get("close")) {
+      const previous = selected;
+      selected = null;
+      render();
+      root.querySelector('[data-campaign="'+previous+'"]')?.focus();
+    } else return;
+    save();
+  });
+
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals",event=>restore(event.detail?.globals?.widgetState));
+})();
+</script>
+
+<style>
+#ask{display:flex;gap:7px;padding:8px;background:var(--t);border-top:1px solid var(--line)}
+#ask input{flex:1;min-width:40px;border:1px solid var(--line);background:var(--s);color:var(--ink);padding:8px;border-radius:6px}
+#ask button{background:var(--wash);color:var(--blue);border:0;border-radius:5px;padding:6px;cursor:pointer}
+#ask button[type=submit]{color:white;background:#3456cb}
+#answer{padding:18px;font-size:14px;line-height:1.8}
+#answer table{width:100%;text-align:right;border-collapse:collapse;margin:14px 0;font-size:13px}
+#answer td,#answer th{padding:7px;border-bottom:1px solid var(--line)}
+#answer th{background:var(--t)}#answer p{padding:10px;background:var(--wash)}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('jarvis-single'),list=document.getElementById('js-activities'),report=document.getElementById('js-report'),result=document.getElementById('js-result')
+list.insertAdjacentHTML('beforeend','<div class="js-item"><strong>国内机票航线立减</strong><small>立减 · DF-1218</small><button id="air">效果分析 →</button></div>')
+result.insertAdjacentHTML('afterend','<div id="answer" hidden></div><form id="ask"><button type="button" id="demo">试问 · 上海出发</button><input aria-label="追问" placeholder="演示支持航线立减按城市、机场、航司查询"><button type="submit">发送</button><button type="button" id="back">回到概览</button></form>')
+let answer=document.querySelector('#answer'),q=document.querySelector('#ask input'),air=false,filters={},group=1,old=''
+const rows=[['上海','北京','虹桥','东航',120,100,90,90000,1800,600],['上海','北京','浦东','国航',80,70,60,60000,1200,400],['上海','成都','浦东','东航',100,80,75,60000,2250,500],['杭州','成都','萧山','国航',300,250,225,180000,4500,1500]]
+function calc(r){let [a,b,c,d,e,f]=[4,5,6,7,8,9].map(i=>r.reduce((s,x)=>s+x[i],0));return [a,b,c,d,e,(100*c/f).toFixed(1)+'%',(e/c).toFixed(2),f]}
+function show(t){answer.hidden=false;result.hidden=true;answer.innerHTML=t}
+function overview(){if(air&&document.querySelector('#coverage').selectedIndex){filters={};group=1;return show('<h2>国内机票航线立减 · 有限数据示例</h2>参与 600 单。已核实出发城市快照，上海 300 单，杭州 300 单。<p>交易、大盘与冲回明细未接入，仅可分析参与订单。</p>')}filters={};group=1;if(!air){answer.hidden=true;result.hidden=false;return}
+show('<h2>国内机票航线立减　 ·　 全活动概览</h2>DF-1218　 12/08–12/12　 截至 12/17　 模拟数据<p>有效订单 450 单　　有效 GMV ¥390,000　　立减 ¥9,750　　订单占大盘 15.0%</p>参与 600 单　 →　支付 500 单　 →　有效 450 单　　 支付后取消或全退 50 单<br>同期适用大盘 3,000 单　 ·　 命中数据未接入<br>上海出发 225 单，立减 ¥5,250　　杭州出发 225 单，立减 ¥4,500<p>试问「上海出发的航线，这个立减活动的效果怎么样」</p>')}
+function select(){air=true;root.dataset.open='true';report.hidden=false;list.querySelectorAll('.js-item').forEach(x=>x.dataset.active=String(x.contains(document.querySelector('#air'))));overview()}
+root.addEventListener('click',e=>{if(e.target.id==='js-close'){air=false;filters={};document.querySelector('#air').parentElement.dataset.active='false'}if(e.target.closest('[data-campaign]')){air=false;overview()}if(e.target.id==='air')select();if(e.target.id==='back')overview();if(e.target.id==='demo'){select();q.value='上海出发的航线，这个立减活动的效果怎么样';ask()}})
+document.querySelector('#ask').onsubmit=e=>{e.preventDefault();ask()}
+function ask(){let v=q.value.trim();q.value='';if(/来源|二维码|短链|哪个入口/.test(v))return show('营销平台仅提供活动编号，无法识别外部投放入口。');if(!air)return show('当前演示仅开放国内机票航线立减的定向查询。点击「试问 · 上海出发」切换示例，或回到概览。')
+if(!v||/利润|增量|昨天|今天|上周|转化|曝光|新客|多少人|退款/.test(v))return show('演示数据暂不覆盖此条件。可试问上海出发、只看浦东或按航司拆。')
+if(/命中|UV/i.test(v))return show('缺少城市级命中明细，无法按航线去重。');if(/上海/.test(v)&&!/出发|始发|从上海/.test(v))return show('请明确是上海出发还是到达上海。演示支持上海出发。');let next={...filters},hit=false;if(/杭州|上海/.test(v))delete next[2]
+for(let i=0;i<4;i++)for(let x of new Set(rows.map(r=>r[i])))if(v.includes(x)){next[i]=x;hit=true}
+if(/按航司|分航司/.test(v)){group=3;hit=true}else if(/按机场/.test(v)){group=2;hit=true}else if(/航线/.test(v)){group=1;hit=true}
+if(!hit)return show('没有识别出支持的条件，请试问「上海出发」或「按航司拆」。')
+filters=next;let sub=rows.filter(r=>Object.keys(filters).every(i=>r[i]===filters[i]))
+if(!sub.length)return show('当前组合没有匹配记录。回到概览可清空条件。')
+const label=['出发','到达','出发机场','航司'],fmt=x=>x.map(y=>'<td>'+y+'</td>').join(''),tot=calc(sub)
+if(document.querySelector('#coverage').selectedIndex)return show('<h2>国内机票航线立减 · 参与订单</h2>'+Object.keys(filters).map(i=>label[i]+' '+filters[i]).join('　')+'<p>参与 '+tot[0]+' 单，占全部参与订单 '+(100*tot[0]/600).toFixed(1)+'%。</p>'+[...new Set(sub.map(r=>r[group]))].map(x=>x+'　'+calc(sub.filter(r=>r[group]===x))[0]+' 单').join('<br>')+'<p>缺少支付、冲回与大盘数据，无法计算有效成交、净实减或大盘占比。</p>');
+show('<b>国内机票航线立减　 /　 定向分析　 ·　 模拟数据</b><div id="question"></div>12/08–12/12　截至 12/17　 ·　 '+Object.keys(filters).map(i=>label[i]+' '+filters[i]).join('　')+'<p>有效 '+tot[2]+' 单，占全活动 '+(tot[2]/450*100).toFixed(1)+'%。净实减 ¥'+tot[4]+'，单均 ¥'+tot[6]+'，同期同范围大盘 '+tot[7]+' 单，活动覆盖 '+tot[5]+'。</p><table><tr><th>'+['出发','航线','出发机场','航司'][group]+'</th><th>参与</th><th>支付</th><th>有效</th><th>GMV（元）</th><th>实减（元）</th><th>占大盘</th><th>单均实减</th><th>大盘单</th></tr>'+[...new Set(sub.map(r=>group===1?r[0]+'→'+r[1]:r[group]))].map(k=>'<tr><td>'+k+'</td>'+fmt(calc(sub.filter(r=>(group===1?r[0]+'→'+r[1]:r[group])===k)))+'</tr>').join('')+'<tr><td>合计</td>'+fmt(tot)+'</tr></table>大盘含本活动。页面命中缺少航线维度，无法计算本范围 UV。<br>可继续问「按航司拆」「只看浦东」。')
+document.querySelector('#question').textContent='问　'+v}
+})()
+</script>
+</body></html>
